@@ -4,53 +4,189 @@ import {
   hasValidUrl,
   isBrandConfigured,
   primaryBrand,
+  type BrandPlan,
   type BrandServiceConfig,
 } from '../data/brand';
 
+function renderMonthlyPlanCard(plan: BrandPlan, officialUrl: string): string {
+  return `
+    <article class="plan-card" data-plan-id="${escapeHtml(plan.id)}">
+      <div class="plan-card-head">
+        <div>
+          <h3 class="plan-card-name">${escapeHtml(plan.name)}</h3>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(plan.billingCycle)}</div>
+        </div>
+        ${plan.badge ? `<span class="badge badge-accent">${escapeHtml(plan.badge)}</span>` : ''}
+      </div>
+
+      <div class="plan-price-row">
+        <span class="plan-price-amount">${escapeHtml(plan.priceAmount)}</span>
+        <span class="plan-price-unit">${escapeHtml(plan.priceUnit)}</span>
+      </div>
+
+      <div class="plan-meta-strip">
+        <span><strong>每月流量：</strong>${escapeHtml(plan.traffic)}</span>
+        <span>·</span>
+        <span>IPLC 专线 · X1 倍率</span>
+      </div>
+
+      <ul class="plan-benefits">
+        ${plan.benefits.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+      </ul>
+
+      <div class="plan-card-footer">
+        <span style="font-size:0.8rem;color:var(--text-muted);">官方直达订阅</span>
+        <a
+          class="btn btn-primary"
+          href="${escapeHtml(officialUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >立即订阅 ↗</a>
+      </div>
+    </article>
+  `;
+}
+
+function renderAnnualLimitedCard(plan: BrandPlan, officialUrl: string): string {
+  return `
+    <article class="plan-annual-card" data-plan-id="${escapeHtml(plan.id)}">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;">
+        <div>
+          <div class="tag-list" style="margin-bottom:6px;">
+            <span class="badge badge-accent">${escapeHtml(plan.badge || '年付限时')}</span>
+            <span class="badge">${escapeHtml(plan.billingCycle)}</span>
+          </div>
+          <h3 class="plan-card-name" style="font-size:1.25rem;">${escapeHtml(plan.name)}</h3>
+        </div>
+        <div style="text-align:right;">
+          <div class="plan-price-row" style="margin:0;justify-content:flex-end;">
+            <span class="plan-price-amount">${escapeHtml(plan.priceAmount)}</span>
+            <span class="plan-price-unit">${escapeHtml(plan.priceUnit)}</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--text-secondary);margin-top:2px;">每月流量：<strong>${escapeHtml(plan.traffic)}</strong></div>
+        </div>
+      </div>
+
+      <div class="plan-meta-strip">
+        <span><strong>年度特惠周期：</strong>${escapeHtml(plan.price)}</span>
+        <span>·</span>
+        <span><strong>每月流量：</strong>${escapeHtml(plan.traffic)}</span>
+        <span>·</span>
+        <span>按购买日起算每 30 天自动重置流量</span>
+      </div>
+
+      <ul class="plan-benefits plan-benefits-2col">
+        ${plan.benefits.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+      </ul>
+
+      <div class="plan-card-footer">
+        <span style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(plan.notes)}</span>
+        <a
+          class="btn btn-primary"
+          href="${escapeHtml(officialUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >立即订阅 ↗</a>
+      </div>
+    </article>
+  `;
+}
+
+function renderDedicatedPlanCard(plan: BrandPlan, officialUrl: string): string {
+  return `
+    <article class="plan-dedicated-card" data-plan-id="${escapeHtml(plan.id)}">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;">
+        <div>
+          <div class="tag-list" style="margin-bottom:8px;">
+            <span class="badge badge-accent">${escapeHtml(plan.badge || '独享私人专线')}</span>
+            <span class="badge">IEPL 专线链路</span>
+            <span class="badge">独立公网 IP · 一人一线</span>
+          </div>
+          <h3 class="plan-card-name" style="font-size:1.4rem;color:#f8fafc;">${escapeHtml(plan.name)}</h3>
+          <p style="margin:6px 0 0;font-size:0.9rem;color:#cbd5e1;">${escapeHtml(plan.notes)}</p>
+        </div>
+        <div>
+          <div class="plan-price-row" style="margin:0;">
+            <span class="plan-price-amount">${escapeHtml(plan.priceAmount)}</span>
+            <span class="plan-price-unit">${escapeHtml(plan.priceUnit)}</span>
+          </div>
+          <div style="font-size:0.86rem;color:#7dd3fc;margin-top:4px;">每月独享流量：<strong>${escapeHtml(plan.traffic)}</strong></div>
+        </div>
+      </div>
+
+      <div class="plan-meta-strip">
+        <span><strong>周期：</strong>${escapeHtml(plan.billingCycle)}</span>
+        <span>·</span>
+        <span><strong>流量：</strong>${escapeHtml(plan.traffic)}</span>
+        <span>·</span>
+        <span>非公共节点池 · 独立带宽资源 · 专属技术支持</span>
+      </div>
+
+      <ul class="plan-benefits plan-benefits-2col">
+        ${plan.benefits.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+      </ul>
+
+      <div class="plan-card-footer">
+        <span style="font-size:0.84rem;color:#94a3b8;">一人一线专属配置与订阅 · 详情以光年梯官网为准</span>
+        <a
+          class="btn btn-stellar"
+          href="${escapeHtml(officialUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >立即订阅 ↗</a>
+      </div>
+    </article>
+  `;
+}
+
 function renderBrandSection(brand: BrandServiceConfig): string {
   const hasOfficial = hasValidUrl(brand.officialUrl);
-  const hasRegister = hasValidUrl(brand.registerUrl);
-  const hasContactUrl = hasValidUrl(brand.contactUrl);
-  const hasLogo = Boolean(brand.logo.trim());
+  const officialUrl = brand.officialUrl;
   const ctaLabel = brand.ctaLabel.trim() || '访问光年梯官网';
-  const learnMoreLabel = brand.learnMoreLabel.trim() || `了解${brand.brandName}`;
   const staticBrandHref = brand.slug ? `./brands/${brand.slug}/index.html` : '';
+
+  const monthlyPlans = brand.plans.filter((p) => p.category === 'monthly');
+  const annualPlans = brand.plans.filter((p) => p.category === 'annual-limited');
+  const dedicatedPlans = brand.plans.filter((p) => p.category === 'dedicated');
 
   return `
     <article class="section" style="margin-top:0;">
-      <!-- 1 & 2. 品牌视觉、原创 Logo 与官方入口 -->
-      <section class="brand-stellar-hero" style="margin-bottom:20px;">
+      <!-- 品牌视觉头图与原始 Logo -->
+      <section class="brand-stellar-hero" style="margin-bottom:22px;">
         <div class="brand-stellar-orbit" aria-hidden="true"></div>
         <div class="brand-stellar-head">
           <div class="brand-stellar-identity">
-            ${
-              hasLogo
-                ? `<img class="brand-stellar-logo" src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} 原创星际光轨 Logo" width="64" height="64" />`
-                : ''
-            }
+            <img
+              class="brand-stellar-logo"
+              src="${escapeHtml(brand.logo)}"
+              alt="${escapeHtml(brand.brandName)} 官方 Logo"
+              width="72"
+              height="72"
+            />
             <div>
-              <div class="brand-stellar-subline">${escapeHtml(brand.brandSubline || 'OFFICIAL BRAND')}</div>
-              <h2 style="margin:0;font-size:1.6rem;color:#f8fafc;">${escapeHtml(brand.brandName)}</h2>
-              <div class="tag-list" style="margin-top:6px;">
-                <span class="badge badge-accent">本项目官方自有品牌</span>
-                ${brand.lastVerifiedAt ? `<span class="badge">核对日期：${escapeHtml(brand.lastVerifiedAt)}</span>` : ''}
+              <div class="brand-stellar-subline">${escapeHtml(brand.englishName)} · ${escapeHtml(brand.positioning)}</div>
+              <h2 style="margin:0;font-size:1.7rem;color:#f8fafc;">${escapeHtml(brand.brandName)}</h2>
+              <div class="tag-list" style="margin-top:8px;">
+                <span class="badge badge-accent">官方自有品牌</span>
+                <span class="badge">IPLC / IEPL 专线</span>
+                <span class="badge">24 小时在线客服</span>
               </div>
             </div>
           </div>
           <div class="tag-list">
             ${
               hasOfficial
-                ? `<a class="btn btn-stellar" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
+                ? `<a class="btn btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
                 : ''
             }
             ${
-              hasRegister
-                ? `<a class="btn" href="${escapeHtml(brand.registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册入口 ↗</a>`
+              brand.telegramUrl
+                ? `<a class="btn" href="${escapeHtml(brand.telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram：${escapeHtml(brand.telegramHandle)} ↗</a>`
                 : ''
             }
             ${
               staticBrandHref
-                ? `<a class="btn" href="${escapeHtml(staticBrandHref)}">${escapeHtml(learnMoreLabel)}（完整独立页） →</a>`
+                ? `<a class="btn" href="${escapeHtml(staticBrandHref)}">独立品牌页 →</a>`
                 : ''
             }
           </div>
@@ -58,125 +194,115 @@ function renderBrandSection(brand: BrandServiceConfig): string {
         <p class="brand-stellar-desc">${escapeHtml(brand.description)}</p>
       </section>
 
-      <!-- 3. 品牌服务概况与官方入口 -->
-      <div class="grid-2" style="margin-bottom:18px;">
-        <section class="panel">
-          <div class="panel-header">
-            <h3 class="panel-title">品牌服务概况</h3>
-            <span class="badge">以官网实时公示为准</span>
-          </div>
-          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
-            ${escapeHtml(brand.serviceNotes || '光年梯致力于提供简洁、稳定的网络连接体验。当前品牌资料模块仅展示经确认的官方入口，具体服务条款、可用特性与使用规则请访问光年梯官方网站查阅。')}
-          </p>
-          <div class="tag-list">
-            ${
-              hasOfficial
-                ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
-                : ''
-            }
-            ${
-              hasRegister
-                ? `<a class="btn btn-sm" href="${escapeHtml(brand.registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册入口 ↗</a>`
-                : ''
-            }
-          </div>
-        </section>
+      <!-- 正式品牌介绍 -->
+      <section class="section" style="margin-top:0;margin-bottom:28px;">
+        <div class="plan-section-head">
+          <h2>品牌介绍</h2>
+          <p class="plan-section-sub">易上手 · 够稳定 · 可持续</p>
+        </div>
+        <div class="brand-intro-grid">
+          ${brand.introParagraphs
+            .map(
+              (item) => `
+            <div class="brand-intro-item">
+              <h3>${escapeHtml(item.heading)}</h3>
+              <p>${escapeHtml(item.content)}</p>
+            </div>
+          `,
+            )
+            .join('')}
+        </div>
+      </section>
 
-        <section class="panel">
-          <div class="panel-header">
-            <h3 class="panel-title">客户端使用说明</h3>
-            <span class="badge">配套本地工具</span>
-          </div>
-          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
-            在光年梯官网获取对应客户端订阅后，如使用 Clash Verge Rev、Mihomo、FlClash 等 YAML 客户端，可先通过本工具箱的本地 YAML 检查器校验配置结构，遇到连接、DNS 或 TUN 异常可按动态排查向导逐步定位。
-          </p>
-          <div class="tag-list">
-            <a class="btn btn-sm" href="#/validator">YAML 配置检查</a>
-            <a class="btn btn-sm" href="#/clients">客户端资料库</a>
-            <a class="btn btn-sm" href="./guides/clash-verge-rev-setup-guide/index.html">Clash Verge Rev 教程</a>
-          </div>
-        </section>
-      </div>
+      <!-- 第一部分：常规月付套餐（4 款） -->
+      <section class="section" id="monthly-plans">
+        <div class="plan-section-head">
+          <h2>第一部分 · 常规月付套餐</h2>
+          <p class="plan-section-sub">共 ${monthlyPlans.length} 款梯度流量方案 · 全程 IPLC 专线 · 所有节点 X1 倍率</p>
+        </div>
+        <div class="plan-grid-2">
+          ${monthlyPlans.map((plan) => renderMonthlyPlanCard(plan, officialUrl)).join('')}
+        </div>
+      </section>
 
-      <!-- 4 & 5. 套餐资料区域 & 节点线路资料区域（未提供真实数据时诚实保留扩展位） -->
-      <section class="doc-surface" style="margin-bottom:18px;">
-        <h2>套餐资料展示区域</h2>
-        ${
-          brand.plans.length > 0
-            ? `
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>套餐名称</th>
-                <th>价格</th>
-                <th>流量</th>
-                <th>周期</th>
-                <th>说明</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${brand.plans
-                .map(
-                  (p) => `
-                <tr>
-                  <td><strong>${escapeHtml(p.name)}</strong></td>
-                  <td>${escapeHtml(p.price || '以官网为准')}</td>
-                  <td>${escapeHtml(p.traffic || '以官网为准')}</td>
-                  <td>${escapeHtml(p.billingCycle || '-')}</td>
-                  <td>${escapeHtml(p.notes || '-')}</td>
-                </tr>
-              `,
-                )
-                .join('')}
-            </tbody>
-          </table>
-        `
-            : `
-          <div class="doc-card">
-            <p style="margin:0 0 10px;font-size:0.9rem;">
-              <strong>套餐与价格待官方同步：</strong>为避免价格或流量信息过期产生误导，本页面不虚构套餐或价格数据。请直接前往光年梯官方网站查看当前实时套餐方案。
+      <!-- 第二部分：年付限时套餐 -->
+      <section class="section" id="annual-limited-plan">
+        <div class="plan-section-head">
+          <h2>第二部分 · 年付限时套餐</h2>
+          <p class="plan-section-sub">年度特惠方案 · 独立计费展示</p>
+        </div>
+        ${annualPlans.map((plan) => renderAnnualLimitedCard(plan, officialUrl)).join('')}
+      </section>
+
+      <!-- 第三部分：独享私人专线 -->
+      <section class="section" id="dedicated-plan">
+        <div class="plan-section-head">
+          <h2>第三部分 · 独享私人专线</h2>
+          <p class="plan-section-sub">独立带宽资源 · 独立公网 IP · IEPL 专线链路 · 一人一线不共享</p>
+        </div>
+        ${dedicatedPlans.map((plan) => renderDedicatedPlanCard(plan, officialUrl)).join('')}
+      </section>
+
+      <!-- 第四部分：品牌服务与支持 -->
+      <section class="section" id="brand-support">
+        <div class="plan-section-head">
+          <h2>第四部分 · 品牌服务与支持</h2>
+          <p class="plan-section-sub">线路架构、多平台客户端与 24 小时客服支持</p>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">多地区节点覆盖与 IPLC / IEPL 线路</h3>
+            </div>
+            <p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-secondary);">
+              提供十几个国家及地区覆盖、近百个节点，节点复用率低，线路维护与调度精细。常规月付及年付限时套餐采用全程 <strong>IPLC 专线</strong>（最高可提供 2.5Gbps 速率）；独享私人专线采用 <strong>IEPL 专线链路</strong>与独立公网 IP。
             </p>
-            ${
-              hasOfficial
-                ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
-                : ''
-            }
+            <div class="tag-list">
+              ${brand.nodeRegions.map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join('')}
+            </div>
           </div>
-        `
-        }
 
-        <h2 style="margin-top:22px;">节点及线路资料区域</h2>
-        ${
-          brand.nodeRegions.length > 0
-            ? `<div class="tag-list">${brand.nodeRegions.map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join('')}</div>`
-            : `
-          <div class="doc-card">
-            <p style="margin:0;font-size:0.9rem;">
-              <strong>节点与线路资料扩展位：</strong>节点地区分布、协议支持与实时状态请以光年梯官网后台公示为准；本页面不展示未经核实的测速截图或虚构在线率承诺。
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">多平台客户端支持</h3>
+            </div>
+            <p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-secondary);">
+              支持电脑、手机、平板及路由器等多设备场景，常规套餐不限制同时在线客户端数量，兼容 Clash、Shadowrocket、Sing-box 等主流客户端。
             </p>
+            <div class="tag-list" style="margin-bottom:12px;">
+              ${brand.supportedClients.map((c) => `<span class="badge">${escapeHtml(c)}</span>`).join('')}
+            </div>
+            <div class="tag-list">
+              <a class="btn btn-sm" href="#/clients">查看客户端配置资料库</a>
+              <a class="btn btn-sm" href="#/validator">YAML 本地配置检查</a>
+            </div>
           </div>
-        `
-        }
 
-        <div class="grid-2" style="margin-top:18px;">
-          <div class="doc-card">
-            <h3 style="font-size:0.96rem;margin-bottom:6px;">退款政策与官方支持</h3>
-            <p style="margin:0 0 6px;font-size:0.88rem;"><strong>退款政策：</strong>${escapeHtml(brand.refundPolicy || '请以光年梯官方网站最新服务条款为准。')}</p>
-            <p style="margin:0;font-size:0.88rem;">
-              <strong>官方客服：</strong>
-              ${
-                hasContactUrl
-                  ? `<a href="${escapeHtml(brand.contactUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(brand.contactUrl)} ↗</a>`
-                  : '请登录后通过光年梯官网工单或官方支持入口联系。'
-              }
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">24 小时在线客服与 Telegram 支持</h3>
+            </div>
+            <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
+              提供 24 小时在线客服与高效工单响应，支持新手从下载安装到配置使用的全流程答疑，减少试错成本。
             </p>
+            <div class="tag-list">
+              <a class="btn btn-sm btn-primary" href="${escapeHtml(brand.telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram 客服：${escapeHtml(brand.telegramHandle)} ↗</a>
+              <a class="btn btn-sm" href="#/faq">查看 FAQ 与排障说明</a>
+            </div>
           </div>
-          <div class="doc-card">
-            <h3 style="font-size:0.96rem;margin-bottom:6px;">常见问题</h3>
-            <ul style="margin:0;padding-left:18px;font-size:0.86rem;">
-              <li>本工具箱与光年梯是什么关系？光年梯为维护团队官方展示的自有品牌，工具箱全部诊断能力免费开放。</li>
-              <li>订阅配置导入失败怎么办？先确认订阅格式与客户端匹配，再使用本地 YAML 检查器定位语法错误。</li>
-            </ul>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">光年梯官方网站与免费诊断工具</h3>
+            </div>
+            <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
+              所有套餐订阅均通过光年梯官方入口完成；随时可免费返回使用本工具箱的本地 YAML 检查、故障排查向导与 14 篇技术教程。
+            </p>
+            <div class="tag-list">
+              <a class="btn btn-sm btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
+              <a class="btn btn-sm" href="#/troubleshoot">故障排查向导</a>
+              <a class="btn btn-sm" href="./guides/index.html">技术教程中心</a>
+            </div>
           </div>
         </div>
       </section>
@@ -190,7 +316,6 @@ export function renderBrandPage(container: HTMLElement): void {
 
   const disclosureBlock = `
     <div class="callout callout-info" style="margin-bottom:20px;">
-      <strong>品牌归属说明：</strong>
       ${escapeHtml(primaryBrand.brandDisclosure)}
     </div>
   `;
@@ -198,8 +323,8 @@ export function renderBrandPage(container: HTMLElement): void {
   if (configuredBrands.length === 0) {
     container.innerHTML = `
       <div class="page-header">
-        <h1 class="page-title">品牌服务（自有品牌官方展示）</h1>
-        <p class="page-subtitle">当前品牌资料待配置，请在 <code class="inline-code">src/data/brand.ts</code> 中补充真实信息。</p>
+        <h1 class="page-title">品牌服务</h1>
+        <p class="page-subtitle">当前品牌资料待配置。</p>
       </div>
       ${disclosureBlock}
     `;
@@ -210,41 +335,12 @@ export function renderBrandPage(container: HTMLElement): void {
     <div class="page-header">
       <h1 class="page-title">品牌服务 · ${escapeHtml(primaryBrand.brandName)}</h1>
       <p class="page-subtitle">
-        独立展示本项目官方自有品牌「${escapeHtml(primaryBrand.brandName)}」的介绍、官方访问与注册入口，以及配套客户端与诊断工具指引。
+        ${escapeHtml(primaryBrand.englishName)} · ${escapeHtml(primaryBrand.positioning)} — 完整品牌介绍、六款官方套餐与技术支持入口。
       </p>
     </div>
 
     ${disclosureBlock}
 
     ${configuredBrands.map((b) => renderBrandSection(b)).join('')}
-
-    <section class="section grid-2">
-      <div class="panel">
-        <div class="panel-header">
-          <h3 class="panel-title">用户服务与常见问题</h3>
-        </div>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
-          如需了解本地配置校验、隐私保护说明或 GitHub 反馈流程，可查阅 FAQ 与隐私文档。
-        </p>
-        <div class="tag-list">
-          <a class="btn btn-sm" href="#/faq">FAQ 与反馈入口</a>
-          <a class="btn btn-sm" href="#/privacy">隐私保护说明</a>
-        </div>
-      </div>
-      <div class="panel">
-        <div class="panel-header">
-          <h3 class="panel-title">返回免费网络诊断工具</h3>
-        </div>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
-          随时返回浏览器本地 YAML 配置检查器、动态分支故障排查向导与 14 篇技术教程。
-        </p>
-        <div class="tag-list">
-          <a class="btn btn-sm btn-primary" href="#/validator">YAML 配置检查</a>
-          <a class="btn btn-sm" href="#/troubleshoot">故障排查向导</a>
-          <a class="btn btn-sm" href="#/clients">客户端资料库</a>
-          <a class="btn btn-sm" href="./guides/index.html">技术教程中心</a>
-        </div>
-      </div>
-    </section>
   `;
 }

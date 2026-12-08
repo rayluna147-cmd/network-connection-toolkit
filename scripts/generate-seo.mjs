@@ -103,7 +103,7 @@ function renderBrandBox(rootRel, brandInfo) {
     <section class="brand-stellar-card" style="margin-top:24px;" aria-label="光年梯品牌服务入口">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:12px;">
-          <img src="${rootRel}assets/guangnianti-logo.svg" alt="${escapeHtml(brand.brandName)} Logo" width="42" height="42" style="border-radius:10px;border:1px solid rgba(125,211,252,0.35);" />
+          <img src="${rootRel}assets/guangnianti-logo.svg" alt="${escapeHtml(brand.brandName)} 官方 Logo" width="44" height="44" style="border-radius:10px;object-fit:contain;background:#0d1117;border:1px solid rgba(125,211,252,0.35);" />
           <div>
             <div style="font-family:var(--font-mono);font-size:0.74rem;color:#7dd3fc;">${escapeHtml(brand.brandSubline || 'OFFICIAL BRAND')}</div>
             <h2 class="panel-title" style="color:#f8fafc;margin-top:2px;">品牌服务 · ${escapeHtml(brand.brandName || '光年梯')}</h2>
@@ -267,6 +267,31 @@ code, pre { font-family: var(--font-mono); }
 .brand-stellar-card { border-radius: var(--radius-md); padding: 20px; border: 1px solid #2b3b55; background: radial-gradient(circle at 92% 15%, rgba(56, 189, 248, 0.13), transparent 42%), linear-gradient(135deg, #0d1424 0%, #131e33 100%); color: #e6edf3; }
 .btn-stellar { background: #38bdf8; border-color: #38bdf8; color: #082f49; font-weight: 600; }
 .btn-stellar:hover { background: #7dd3fc; border-color: #7dd3fc; color: #082f49; }
+.brand-intro-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.brand-intro-item { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 16px 18px; }
+.brand-intro-item h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--text-primary); }
+.brand-intro-item p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; }
+.plan-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; margin: 26px 0 14px; }
+.plan-section-head h2 { margin: 0; font-size: 1.22rem; }
+.plan-section-sub { margin: 0; font-size: 0.86rem; color: var(--text-secondary); }
+.plan-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.plan-card { display: flex; flex-direction: column; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 20px; min-width: 0; }
+.plan-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.plan-card-name { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.plan-price-row { display: flex; align-items: baseline; gap: 4px; margin: 4px 0 10px; }
+.plan-price-amount { font-family: var(--font-mono); font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--accent); }
+.plan-price-unit { font-size: 0.92rem; color: var(--text-secondary); font-weight: 500; }
+.plan-meta-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); margin-bottom: 14px; font-size: 0.84rem; }
+.plan-benefits { margin: 0 0 18px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; }
+.plan-benefits-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.plan-card-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.plan-annual-card { background: var(--bg-surface); border: 1px solid var(--accent-border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); padding: 22px; }
+.plan-dedicated-card { position: relative; overflow: hidden; border-radius: 10px; padding: 26px; border: 1px solid #38bdf8; background: radial-gradient(circle at 90% 12%, rgba(56, 189, 248, 0.16), transparent 44%), linear-gradient(135deg, #0b1222 0%, #111c33 58%, #0c1629 100%); color: #e6edf3; }
+.plan-dedicated-card .plan-price-amount { color: #38bdf8; font-size: 2.25rem; }
+.plan-dedicated-card .plan-price-unit, .plan-dedicated-card .plan-benefits { color: #cbd5e1; }
+.plan-dedicated-card .plan-meta-strip { background: rgba(15, 23, 42, 0.72); border-color: #2b3b55; color: #e2e8f0; }
+.plan-dedicated-card .plan-card-footer { border-top-color: #24344d; }
+@media (max-width: 900px) { .plan-grid-2, .brand-intro-grid, .plan-benefits-2col { grid-template-columns: 1fr; } }
 @media (max-width: 960px) {
   .nav-links { display: none; }
   .btn.mobile-menu-btn { display: inline-flex; }
@@ -636,25 +661,27 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
 }
 
 function renderGuangniantiBrandPage(brandInfo) {
-  const { brand, officialValid } = brandInfo;
+  const { brand } = brandInfo;
   const canonical = `${SITE_ORIGIN}/brands/guangnianti/`;
   const rootRel = '../../';
   const officialUrl = brand.officialUrl;
-  const registerUrl = brand.registerUrl || officialUrl;
   const ctaLabel = brand.ctaLabel || '访问光年梯官网';
+  const monthlyPlans = brand.plans.filter((p) => p.category === 'monthly');
+  const annualPlans = brand.plans.filter((p) => p.category === 'annual-limited');
+  const dedicatedPlans = brand.plans.filter((p) => p.category === 'dedicated');
 
   const faqs = [
     {
       q: '光年梯与 Network Connection Toolkit 是什么关系？',
-      a: '光年梯是本项目维护团队官方展示的自有网络连接服务品牌。本项目的 YAML 配置检查器、跨平台故障排查向导与 14 篇技术教程始终免费开放，与是否使用光年梯服务相互独立。',
+      a: '光年梯是本项目官方展示的自有高速网络连接服务品牌。本项目的 YAML 配置检查器、跨平台故障排查向导与 14 篇技术教程始终免费开放、纯浏览器本地运行。',
     },
     {
-      q: '在哪里查看光年梯最新的套餐价格、流量与节点信息？',
-      a: '为确保信息准确不滞后，本页面不虚构或缓存未核实的套餐价格与节点测速，请直接点击“访问光年梯官网”查看官方实时公示信息。',
+      q: '常规月付套餐、年付限时套餐与独享私人专线有什么区别？',
+      a: '常规月付套餐（入门版 ¥18/月、晋级版 ¥34/月、专业版 ¥68/月、至尊版 ¥130/月）与年付限时套餐（¥89/年、每月 50GB）采用全程 IPLC 专线；独享私人专线节点（¥680/月、每月 500GB）采用 IEPL 专线链路、独立带宽与独立公网 IP，一人一线不共享。',
     },
     {
-      q: '获取光年梯订阅后，如何配合本工具箱排查客户端配置问题？',
-      a: '导入 Clash / Mihomo YAML 订阅时如遇语法报错，可使用本工具箱的本地 YAML 检查器（纯浏览器本地运行、不上传配置）；如遇 DNS、TUN 或端口冲突，可按动态分支故障排查向导逐步定位。',
+      q: '遇到下载安装或客户端配置问题如何联系客服？',
+      a: '光年梯提供 24 小时在线客服与高效工单支持，并可通过 Telegram @lightyearti 获取帮助，也可结合本工具箱的本地 YAML 检查器与故障排查向导定位配置问题。',
     },
   ];
 
@@ -670,7 +697,7 @@ function renderGuangniantiBrandPage(brandInfo) {
   const webPageLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: '光年梯官方品牌介绍与服务入口 | Network Connection Toolkit',
+    name: '光年梯官方品牌介绍、套餐价格与服务入口 | Network Connection Toolkit',
     description: brand.description,
     url: canonical,
     inLanguage: 'zh-CN',
@@ -687,25 +714,125 @@ function renderGuangniantiBrandPage(brandInfo) {
     })),
   };
 
+  const renderMonthlyHtml = (plan) => `
+    <article class="plan-card" data-plan-id="${escapeHtml(plan.id)}">
+      <div class="plan-card-head">
+        <div>
+          <h3 class="plan-card-name">${escapeHtml(plan.name)}</h3>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(plan.billingCycle)}</div>
+        </div>
+        <span class="badge badge-accent">${escapeHtml(plan.badge || '常规月付')}</span>
+      </div>
+      <div class="plan-price-row">
+        <span class="plan-price-amount">${escapeHtml(plan.priceAmount)}</span>
+        <span class="plan-price-unit">${escapeHtml(plan.priceUnit)}</span>
+      </div>
+      <div class="plan-meta-strip">
+        <span><strong>每月流量：</strong>${escapeHtml(plan.traffic)}</span>
+        <span>·</span>
+        <span>IPLC 专线 · X1 倍率</span>
+      </div>
+      <ul class="plan-benefits">
+        ${plan.benefits.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+      </ul>
+      <div class="plan-card-footer">
+        <span style="font-size:0.8rem;color:var(--text-muted);">官方直达订阅</span>
+        <a class="btn btn-primary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">立即订阅 ↗</a>
+      </div>
+    </article>
+  `;
+
+  const renderAnnualHtml = (plan) => `
+    <article class="plan-annual-card" data-plan-id="${escapeHtml(plan.id)}">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;">
+        <div>
+          <div class="tag-list" style="margin-bottom:6px;">
+            <span class="badge badge-accent">${escapeHtml(plan.badge || '年付限时')}</span>
+            <span class="badge">${escapeHtml(plan.billingCycle)}</span>
+          </div>
+          <h3 class="plan-card-name" style="font-size:1.25rem;">${escapeHtml(plan.name)}</h3>
+        </div>
+        <div style="text-align:right;">
+          <div class="plan-price-row" style="margin:0;justify-content:flex-end;">
+            <span class="plan-price-amount">${escapeHtml(plan.priceAmount)}</span>
+            <span class="plan-price-unit">${escapeHtml(plan.priceUnit)}</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--text-secondary);margin-top:2px;">每月流量：<strong>${escapeHtml(plan.traffic)}</strong></div>
+        </div>
+      </div>
+      <div class="plan-meta-strip">
+        <span><strong>年度价格：</strong>${escapeHtml(plan.price)}</span>
+        <span>·</span>
+        <span><strong>每月流量：</strong>${escapeHtml(plan.traffic)}</span>
+        <span>·</span>
+        <span>按购买日起算每 30 天自动重置流量</span>
+      </div>
+      <ul class="plan-benefits plan-benefits-2col">
+        ${plan.benefits.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+      </ul>
+      <div class="plan-card-footer">
+        <span style="font-size:0.82rem;color:var(--text-muted);">${escapeHtml(plan.notes)}</span>
+        <a class="btn btn-primary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">立即订阅 ↗</a>
+      </div>
+    </article>
+  `;
+
+  const renderDedicatedHtml = (plan) => `
+    <article class="plan-dedicated-card" data-plan-id="${escapeHtml(plan.id)}">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;">
+        <div>
+          <div class="tag-list" style="margin-bottom:8px;">
+            <span class="badge badge-accent">${escapeHtml(plan.badge || '独享私人专线')}</span>
+            <span class="badge">IEPL 专线链路</span>
+            <span class="badge">独立公网 IP · 一人一线</span>
+          </div>
+          <h3 class="plan-card-name" style="font-size:1.4rem;color:#f8fafc;">${escapeHtml(plan.name)}</h3>
+          <p style="margin:6px 0 0;font-size:0.9rem;color:#cbd5e1;">${escapeHtml(plan.notes)}</p>
+        </div>
+        <div>
+          <div class="plan-price-row" style="margin:0;">
+            <span class="plan-price-amount">${escapeHtml(plan.priceAmount)}</span>
+            <span class="plan-price-unit">${escapeHtml(plan.priceUnit)}</span>
+          </div>
+          <div style="font-size:0.86rem;color:#7dd3fc;margin-top:4px;">每月独享流量：<strong>${escapeHtml(plan.traffic)}</strong></div>
+        </div>
+      </div>
+      <div class="plan-meta-strip">
+        <span><strong>周期：</strong>${escapeHtml(plan.billingCycle)}</span>
+        <span>·</span>
+        <span><strong>流量：</strong>${escapeHtml(plan.traffic)}</span>
+        <span>·</span>
+        <span>非公共节点池 · 独立带宽资源 · 专属技术支持</span>
+      </div>
+      <ul class="plan-benefits plan-benefits-2col">
+        ${plan.benefits.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+      </ul>
+      <div class="plan-card-footer">
+        <span style="font-size:0.84rem;color:#94a3b8;">一人一线专属配置与订阅 · 详情以光年梯官网为准</span>
+        <a class="btn btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">立即订阅 ↗</a>
+      </div>
+    </article>
+  `;
+
   return `<!doctype html>
 <html lang="zh-CN" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>光年梯官方品牌介绍与服务入口 | Network Connection Toolkit</title>
-    <meta name="description" content="光年梯官方品牌独立展示页：提供光年梯品牌介绍、星际光轨视觉识别、官方网站与注册入口、客户端配合使用说明与常见问题。" />
+    <title>光年梯官方品牌介绍、套餐价格与服务入口 | Network Connection Toolkit</title>
+    <meta name="description" content="光年梯（LIGHTYEAR LADDER）高速网络连接服务官方介绍页：完整展示常规月付套餐、¥89/年限时套餐、¥680/月 IEPL 独享私人专线节点及 24 小时在线客服。" />
     <link rel="canonical" href="${canonical}" />
     <link rel="icon" type="image/svg+xml" href="${rootRel}favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Network Connection Toolkit" />
     <meta property="og:locale" content="zh_CN" />
-    <meta property="og:title" content="光年梯官方品牌介绍与服务入口 | Network Connection Toolkit" />
-    <meta property="og:description" content="光年梯官方品牌独立介绍页，提供官网访问与注册入口及配套客户端诊断指南。" />
+    <meta property="og:title" content="光年梯官方品牌介绍、套餐价格与服务入口 | Network Connection Toolkit" />
+    <meta property="og:description" content="光年梯高速网络连接服务官方品牌介绍、六款官方套餐价格与 24 小时在线客服入口。" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:image" content="${OG_IMAGE}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="光年梯官方品牌介绍与服务入口 | Network Connection Toolkit" />
-    <meta name="twitter:description" content="光年梯官方品牌介绍、官网入口及客户端使用指南。" />
+    <meta name="twitter:title" content="光年梯官方品牌介绍、套餐价格与服务入口 | Network Connection Toolkit" />
+    <meta name="twitter:description" content="光年梯高速网络连接服务官方介绍、IPLC/IEPL 套餐详情与 Telegram 客服。" />
     <meta name="twitter:image" content="${OG_IMAGE}" />
     <link rel="stylesheet" href="${rootRel}guides/guides.css" />
     <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>
@@ -723,32 +850,25 @@ function renderGuangniantiBrandPage(brandInfo) {
         <span>光年梯</span>
       </nav>
 
-      <!-- 1 & 2. 品牌介绍、星际光轨视觉及原创 Logo -->
+      <!-- 品牌视觉与 Logo -->
       <section class="brand-stellar-hero">
         <div class="brand-stellar-orbit" aria-hidden="true"></div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:1;">
           <div style="display:flex;align-items:center;gap:16px;min-width:0;">
-            <img src="${rootRel}assets/guangnianti-logo.svg" alt="光年梯星际光轨原创 Logo" width="68" height="68" style="border-radius:16px;border:1px solid rgba(125,211,252,0.35);flex-shrink:0;" />
+            <img src="${rootRel}assets/guangnianti-logo.svg" alt="光年梯官方 Logo" width="72" height="72" style="border-radius:14px;object-fit:contain;background:#0d1117;border:1px solid rgba(125,211,252,0.35);flex-shrink:0;" />
             <div>
-              <div style="font-family:var(--font-mono);font-size:0.76rem;color:#7dd3fc;letter-spacing:0.06em;margin-bottom:4px;">${escapeHtml(brand.brandSubline)}</div>
-              <h1 style="margin:0;font-size:1.75rem;color:#f8fafc;">光年梯</h1>
+              <div style="font-family:var(--font-mono);font-size:0.76rem;color:#7dd3fc;letter-spacing:0.06em;margin-bottom:4px;">${escapeHtml(brand.englishName)} · ${escapeHtml(brand.positioning)}</div>
+              <h1 style="margin:0;font-size:1.75rem;color:#f8fafc;">${escapeHtml(brand.brandName)}</h1>
               <div class="tag-list" style="margin-top:8px;">
                 <span class="badge badge-accent">官方自有品牌</span>
-                <span class="badge">核对日期：${TODAY}</span>
+                <span class="badge">IPLC / IEPL 专线</span>
+                <span class="badge">24 小时在线客服</span>
               </div>
             </div>
           </div>
           <div class="tag-list">
-            ${
-              officialValid
-                ? `<a class="btn btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
-                : ''
-            }
-            ${
-              officialValid
-                ? `<a class="btn" href="${escapeHtml(registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册入口 ↗</a>`
-                : ''
-            }
+            <a class="btn btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
+            <a class="btn" href="${escapeHtml(brand.telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram：${escapeHtml(brand.telegramHandle)} ↗</a>
           </div>
         </div>
         <p style="position:relative;z-index:1;margin:16px 0 0;color:#cbd5e1;font-size:0.95rem;max-width:780px;">
@@ -756,79 +876,111 @@ function renderGuangniantiBrandPage(brandInfo) {
         </p>
       </section>
 
-      <!-- 3. 品牌服务概况 + 8 & 9. 官方网站与注册入口 -->
-      <div class="grid-2" style="margin-bottom:20px;">
-        <section class="panel">
-          <div class="panel-header">
-            <h2 class="panel-title">品牌服务概况</h2>
-            <span class="badge">官方入口</span>
-          </div>
-          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
-            ${escapeHtml(brand.brandDisclosure)}
-          </p>
-          <div class="tag-list">
-            <a class="btn btn-sm btn-primary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
-            <a class="btn btn-sm" href="${escapeHtml(registerUrl)}" target="_blank" rel="noopener noreferrer">前往官方注册 ↗</a>
-          </div>
-        </section>
+      <!-- 品牌介绍 -->
+      <section>
+        <div class="plan-section-head">
+          <h2>品牌介绍</h2>
+          <p class="plan-section-sub">易上手 · 够稳定 · 可持续</p>
+        </div>
+        <div class="brand-intro-grid">
+          ${brand.introParagraphs
+            .map(
+              (item) => `
+            <div class="brand-intro-item">
+              <h3>${escapeHtml(item.heading)}</h3>
+              <p>${escapeHtml(item.content)}</p>
+            </div>
+          `,
+            )
+            .join('')}
+        </div>
+      </section>
 
-        <section class="panel">
-          <div class="panel-header">
-            <h2 class="panel-title">客户端使用说明</h2>
-            <span class="badge">配套诊断工具</span>
-          </div>
-          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
-            在光年梯官网获取对应客户端的订阅链接后，可结合本工具箱的客户端配置资料库完成导入；若出现 YAML 语法报错、DNS 解析异常或 TUN 模式冲突，可随时使用免费的本地诊断工具排查。
-          </p>
-          <div class="tag-list">
-            <a class="btn btn-sm" href="${rootRel}index.html#/validator">YAML 配置检查</a>
-            <a class="btn btn-sm" href="${rootRel}index.html#/troubleshoot">网络故障排查</a>
-            <a class="btn btn-sm" href="${rootRel}index.html#/clients">客户端资料库</a>
-          </div>
-        </section>
-      </div>
+      <!-- 第一部分：常规月付套餐 -->
+      <section id="monthly-plans">
+        <div class="plan-section-head">
+          <h2>第一部分 · 常规月付套餐</h2>
+          <p class="plan-section-sub">共 ${monthlyPlans.length} 款梯度流量方案 · 全程 IPLC 专线 · 所有节点 X1 倍率</p>
+        </div>
+        <div class="plan-grid-2">
+          ${monthlyPlans.map(renderMonthlyHtml).join('')}
+        </div>
+      </section>
 
-      <!-- 4, 5, 6, 7. 套餐扩展区、节点线路扩展区、客户端指引、FAQ -->
+      <!-- 第二部分：年付限时套餐 -->
+      <section id="annual-limited-plan">
+        <div class="plan-section-head">
+          <h2>第二部分 · 年付限时套餐</h2>
+          <p class="plan-section-sub">年度特惠方案 · 每月 50GB 流量</p>
+        </div>
+        ${annualPlans.map(renderAnnualHtml).join('')}
+      </section>
+
+      <!-- 第三部分：独享私人专线 -->
+      <section id="dedicated-plan">
+        <div class="plan-section-head">
+          <h2>第三部分 · 独享私人专线</h2>
+          <p class="plan-section-sub">独立带宽资源 · 独立公网 IP · IEPL 专线链路 · 一人一线不共享</p>
+        </div>
+        ${dedicatedPlans.map(renderDedicatedHtml).join('')}
+      </section>
+
+      <!-- 第四部分：品牌服务与支持 -->
+      <section id="brand-support">
+        <div class="plan-section-head">
+          <h2>第四部分 · 品牌服务与支持</h2>
+          <p class="plan-section-sub">多地区节点覆盖、IPLC / IEPL 线路与 24 小时客服</p>
+        </div>
+        <div class="grid-2" style="margin-bottom:22px;">
+          <div class="panel">
+            <div class="panel-header"><h3 class="panel-title">多地区节点覆盖与 IPLC / IEPL 线路</h3></div>
+            <p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-secondary);">
+              提供十几个国家及地区覆盖、近百个节点，节点复用率低。常规月付及年付限时套餐采用全程 <strong>IPLC 专线</strong>（最高可提供 2.5Gbps 速率）；独享私人专线采用 <strong>IEPL 专线链路</strong>与独立公网 IP。
+            </p>
+            <div class="tag-list">${brand.nodeRegions.map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join('')}</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3 class="panel-title">多平台客户端支持</h3></div>
+            <p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-secondary);">
+              支持电脑、手机、平板及路由器等多设备场景，常规套餐不限制同时在线客户端数量，兼容 Clash、Shadowrocket、Sing-box 等主流客户端。
+            </p>
+            <div class="tag-list" style="margin-bottom:12px;">${brand.supportedClients.map((c) => `<span class="badge">${escapeHtml(c)}</span>`).join('')}</div>
+            <div class="tag-list">
+              <a class="btn btn-sm" href="${rootRel}index.html#/clients">客户端资料库</a>
+              <a class="btn btn-sm" href="${rootRel}index.html#/validator">YAML 配置检查</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3 class="panel-title">24 小时在线客服与 Telegram 支持</h3></div>
+            <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
+              提供 24 小时在线客服与高效工单响应，支持新手从下载安装到配置使用的全流程答疑。
+            </p>
+            <div class="tag-list">
+              <a class="btn btn-sm btn-primary" href="${escapeHtml(brand.telegramUrl)}" target="_blank" rel="noopener noreferrer">Telegram：${escapeHtml(brand.telegramHandle)} ↗</a>
+              <a class="btn btn-sm" href="${rootRel}index.html#/faq">FAQ 与反馈</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h3 class="panel-title">官方网站入口与免费诊断工具</h3></div>
+            <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
+              所有套餐均通过光年梯官方网站统一订阅，本工具箱的免费诊断与 14 篇技术教程始终独立开放。
+            </p>
+            <div class="tag-list">
+              <a class="btn btn-sm btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
+              <a class="btn btn-sm" href="${rootRel}index.html#/troubleshoot">故障排查向导</a>
+              <a class="btn btn-sm" href="${rootRel}guides/index.html">技术教程中心</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
       <article class="doc-surface">
-        <section id="plans">
-          <h2 style="margin-top:0;">套餐资料展示区域</h2>
-          <div class="doc-card">
-            <p style="margin:0 0 10px;">
-              <strong>待官方补充实时套餐资料：</strong>本页面坚持真实透明原则，不虚构任何套餐名称、价格或流量额度。请点击下方官方入口前往光年梯官网查看最新套餐方案。
-            </p>
-            <a class="btn btn-sm btn-primary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
-          </div>
-        </section>
-
-        <section id="nodes">
-          <h2>节点及线路资料区域</h2>
-          <div class="doc-card">
-            <p style="margin:0;">
-              <strong>待官方补充节点与线路说明：</strong>节点地区分布、支持协议及实时可用状态请以光年梯官网用户中心实时公示为准；本页面不虚构测速数据或在线率承诺。
-            </p>
-          </div>
-        </section>
-
-        <section id="client-guides">
-          <h2>配套客户端与排障教程</h2>
-          <div class="grid-3">
-            <a class="doc-card" href="${rootRel}guides/clash-verge-rev-setup-guide/index.html" style="display:block;text-decoration:none;">
-              <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">桌面端教程</div>
-              <div style="font-weight:600;font-size:0.9rem;color:#1f2328;">Clash Verge Rev 配置导入与覆写教程</div>
-            </a>
-            <a class="doc-card" href="${rootRel}guides/ios-android-proxy-clients-guide/index.html" style="display:block;text-decoration:none;">
-              <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">移动端教程</div>
-              <div style="font-weight:600;font-size:0.9rem;color:#1f2328;">iOS 与 Android 客户端配置与断流排查</div>
-            </a>
-            <a class="doc-card" href="${rootRel}guides/proxy-protocols-comparison-guide/index.html" style="display:block;text-decoration:none;">
-              <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">协议知识</div>
-              <div style="font-weight:600;font-size:0.9rem;color:#1f2328;">常见代理协议原理与客户端兼容性</div>
-            </a>
-          </div>
-        </section>
-
         <section id="faq">
-          <h2>常见问题（FAQ）</h2>
+          <h2 style="margin-top:0;">常见问题（FAQ）</h2>
           ${faqs
             .map(
               (f) => `

@@ -27,7 +27,7 @@ export function renderBrandEntryCard(options: BrandCalloutOptions): string {
           <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
             ${
               brand.logo
-                ? `<img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} Logo" width="32" height="32" style="border-radius:8px;flex-shrink:0;" />`
+                ? `<img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} Logo" width="36" height="36" style="border-radius:8px;flex-shrink:0;object-fit:contain;background:#0d1117;" />`
                 : ''
             }
             <div style="min-width:0;">
@@ -61,7 +61,7 @@ export function renderBrandEntryCard(options: BrandCalloutOptions): string {
         <div style="display:flex;align-items:center;gap:12px;">
           ${
             brand.logo
-              ? `<img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} Logo" width="44" height="44" style="border-radius:11px;border:1px solid rgba(125,211,252,0.35);" />`
+              ? `<img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} Logo" width="48" height="48" style="border-radius:11px;object-fit:contain;background:#0d1117;border:1px solid rgba(125,211,252,0.35);" />`
               : ''
           }
           <div>
