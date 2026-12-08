@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rayluna147-cmd.github.io/network-connection-toolkit/sitemap.xml

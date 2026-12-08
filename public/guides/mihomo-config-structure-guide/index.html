@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解 | Network Connection Toolkit</title>
+    <meta name="description" content="全面解析 Mihomo（原 Clash Meta）YAML 配置文件的核心区块结构：端口、DNS、TUN、proxies、proxy-groups、rules 与 rule-providers 工作机制。" />
+    <meta name="keywords" content="Mihomo 使用教程, YAML 配置文件结构, Clash 规则配置教程, Mihomo 配置检查" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/mihomo-config-structure-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解" />
+    <meta property="og:description" content="全面解析 Mihomo（原 Clash Meta）YAML 配置文件的核心区块结构：端口、DNS、TUN、proxies、proxy-groups、rules 与 rule-providers 工作机制。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/mihomo-config-structure-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解" />
+    <meta name="twitter:description" content="全面解析 Mihomo（原 Clash Meta）YAML 配置文件的核心区块结构：端口、DNS、TUN、proxies、proxy-groups、rules 与 rule-providers 工作机制。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/mihomo-config-structure-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解","description":"全面解析 Mihomo（原 Clash Meta）YAML 配置文件的核心区块结构：端口、DNS、TUN、proxies、proxy-groups、rules 与 rule-providers 工作机制。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/mihomo-config-structure-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Clash Meta 和 Mihomo 是两个不同的内核吗？","acceptedAnswer":{"@type":"Answer","text":"不是。Mihomo 是原 Clash.Meta 社区正式更名后的延续维护版本，原有标注 Clash Meta 的 YAML 配置绝大多数可直接用于 Mihomo。"}},{"@type":"Question","name":"为什么规则里的 IP-CIDR 经常带一个 no-resolve 参数？","acceptedAnswer":{"@type":"Answer","text":"加上 `no-resolve` 后，若请求目标是域名而非裸 IP，内核会跳过对该 IP 规则的 DNS 解析触发，直接继续匹配后续规则，避免不必要的本地解析延迟或泄露。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>Clash / Mihomo 配置</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">Clash / Mihomo 配置</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>Mihomo（原 Clash Meta）配置文件由哪些核心区块组成？各字段之间是如何关联并协同工作的？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>一份标准的 Mihomo YAML 配置文件主要由六大逻辑区块构成：基础监听参数（端口、运行模式、日志）、DNS 解析模块（<code class="inline-code">dns</code>）、虚拟网卡模块（<code class="inline-code">tun</code>）、出站节点定义（<code class="inline-code">proxies</code> / <code class="inline-code">proxy-providers</code>）、策略组调度（<code class="inline-code">proxy-groups</code>）以及分流匹配规则（<code class="inline-code">rules</code> / <code class="inline-code">rule-providers</code>）。流量进入内核后按“入站 → 域名嗅探/DNS → 规则自上而下匹配 → 策略组选路 → 出站节点”流转。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>Mihomo 是原 Clash.Meta 演进而来的开源代理内核，在保持 Clash YAML 顶层结构的基础上，大幅扩展了现代传输协议（VLESS、Reality、Hysteria2、TUIC、WireGuard）与规则集能力。</p>
+<p>理解 Mihomo 配置的关键在于抓住“引用链”：底部的 <code class="inline-code">rules</code> 决定一条连接去往哪个策略目标（例如 <code class="inline-code">PROXY</code>、<code class="inline-code">DIRECT</code>、<code class="inline-code">REJECT</code>）；<code class="inline-code">proxy-groups</code> 定义了每个策略组包含哪些节点或子策略组，以及测速/故障转移方式（<code class="inline-code">select</code>、<code class="inline-code">url-test</code>、<code class="inline-code">fallback</code>、<code class="inline-code">load-balance</code>）；而 <code class="inline-code">proxies</code>（或远端 <code class="inline-code">proxy-providers</code>）定义了实际出站节点的协议、地址与认证参数。只要这条引用链中任意一环名称拼写不一致，配置就会加载报错。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 配置基础监听与安全基线</h3>
+                <p style="margin:0;">优先使用 <code class="inline-code">mixed-port</code> 同时提供 HTTP 与 SOCKS5 混合监听；<code class="inline-code">allow-lan</code> 在公共 Wi-Fi 下保持 <code class="inline-code">false</code>；<code class="inline-code">external-controller</code> 尽量绑定 <code class="inline-code">127.0.0.1</code>，如需局域网访问必须设置 <code class="inline-code">secret</code>。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 配置 DNS 模块避免解析污染与环路</h3>
+                <p style="margin:0;">在 <code class="inline-code">dns</code> 区块启用 <code class="inline-code">enable: true</code>，配置可靠的 <code class="inline-code">nameserver</code>（如国内运营商或公共 DoH），并根据软件兼容性选择 <code class="inline-code">fake-ip</code> 或 <code class="inline-code">redir-host</code>，同时补充 <code class="inline-code">fake-ip-filter</code>。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 定义出站节点与策略组层级</h3>
+                <p style="margin:0;">保持 <code class="inline-code">proxies</code> 中每个节点的 <code class="inline-code">name</code> 唯一；在 <code class="inline-code">proxy-groups</code> 中建立“手动选择（<code class="inline-code">select</code>）→ 自动测速（<code class="inline-code">url-test</code>）→ 具体节点”的两层结构，且 <code class="inline-code">url-test</code> 建议将 <code class="inline-code">interval</code> 设为 300 秒以上以减少无效探测。</p>
+                <pre class="code-block"><code>proxy-groups:
+  - name: &quot;PROXY&quot;
+    type: select
+    proxies:
+      - &quot;AUTO&quot;
+      - DIRECT
+
+  - name: &quot;AUTO&quot;
+    type: url-test
+    url: &quot;https://www.gstatic.com/generate_204&quot;
+    interval: 300
+    proxies:
+      - &quot;Example-Node-01&quot;</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 按精确度从高到低编写 rules</h3>
+                <p style="margin:0;">将精确域名（<code class="inline-code">DOMAIN</code>）、局域网段（<code class="inline-code">IP-CIDR,127.0.0.0/8,DIRECT,no-resolve</code>）放在上方，将 <code class="inline-code">GEOIP,CN,DIRECT</code> 放在中后段，把 <code class="inline-code">MATCH,PROXY</code> 放在最后一行作为兜底。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>将 <code class="inline-code">MATCH</code> 规则写在 <code class="inline-code">rules</code> 中间，导致其后的所有分流规则完全被跳过。</li>
+<li>给 <code class="inline-code">IP-CIDR</code> 规则忘记加 <code class="inline-code">no-resolve</code>，导致本来可以直接按域名分流的请求被迫先触发一次本地 DNS 解析。</li>
+<li>把 <code class="inline-code">url-test</code> 的 <code class="inline-code">interval</code> 设得过短（例如 30 秒），造成频繁切换节点导致 SSH 或长连接断流。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：Mihomo 启动报 rule target not found</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>核对 <code class="inline-code">rules</code> 第三段（或 <code class="inline-code">MATCH</code> 第二段）的目标名是否与 <code class="inline-code">proxy-groups</code> 中的 <code class="inline-code">name</code> 完全一致（含空格与大小写）。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：开启 allow-lan 后局域网其他设备仍无法连接</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>检查操作系统防火墙是否放行了对应 <code class="inline-code">mixed-port</code> 的入站 TCP 流量，并确认设备处于同一子网。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/validator">使用本地 YAML 检查器校验结构 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/clients">查看 Mihomo 官方仓库与资料 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">Clash Meta 和 Mihomo 是两个不同的内核吗？</h3>
+                <p style="margin:0;">不是。Mihomo 是原 Clash.Meta 社区正式更名后的延续维护版本，原有标注 Clash Meta 的 YAML 配置绝大多数可直接用于 Mihomo。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么规则里的 IP-CIDR 经常带一个 no-resolve 参数？</h3>
+                <p style="margin:0;">加上 <code class="inline-code">no-resolve</code> 后，若请求目标是域名而非裸 IP，内核会跳过对该 IP 规则的 DNS 解析触发，直接继续匹配后续规则，避免不必要的本地解析延迟或泄露。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-rules-and-routing-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战</div>
+                </a>
+              
+
+                <a class="doc-card" href="../dns-resolution-and-fakeip-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

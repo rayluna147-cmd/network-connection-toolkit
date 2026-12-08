@@ -1,3 +1,4 @@
+import { renderBrandEntryCard } from '../components/brandBanner';
 import { copyToClipboard, escapeHtml, showToast } from '../components/dom';
 import {
   troubleshootScenarios,
@@ -90,7 +91,7 @@ export function renderTroubleshootPage(container: HTMLElement): void {
     container.innerHTML = `
       <div class="page-header">
         <div class="tag-list" style="margin-bottom:8px;">
-          <span class="badge badge-accent">动态分支诊断 V2.1</span>
+          <span class="badge badge-accent">动态分支诊断 V2.2</span>
           <span class="badge">${troubleshootScenarios.length} 类故障分类</span>
           <span class="badge">跨平台命令标注</span>
         </div>
@@ -218,6 +219,14 @@ export function renderTroubleshootPage(container: HTMLElement): void {
             <div class="doc-callout-complete">
               <strong>当前分支全部 ${totalSteps} 个排查步骤已核对完成。</strong>
               若问题仍未解决，请根据最后一步的日志或对照结果切换至更匹配的现象分支，或携带脱敏后的报错信息前往 FAQ / GitHub Issues 反馈。
+            </div>
+            <div style="margin-bottom:14px;">
+              ${renderBrandEntryCard({
+                contextTitle: '需要了解我方自有品牌官方服务？',
+                contextHint:
+                  '若排查确认当前故障源于原有节点或订阅服务不稳定，可前往品牌服务页查看我方自有品牌官方说明（当前待配置，不编造价格或测速）。',
+                compact: true,
+              })}
             </div>
           `
               : ''

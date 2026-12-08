@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iOS 与 Android 代理客户端配置知识与常见断流排查 | Network Connection Toolkit</title>
+    <meta name="description" content="系统整理 iOS（Shadowrocket、Stash、Quantumult X）与 Android（v2rayNG、Mihomo、sing-box）移动端代理客户端配置差异、OOM 断流与后台保活排障方法。" />
+    <meta name="keywords" content="iOS 代理客户端知识, Android 代理客户端知识, Shadowrocket 断流, v2rayNG 后台断开" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/ios-android-proxy-clients-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="iOS 与 Android 代理客户端配置知识与常见断流排查" />
+    <meta property="og:description" content="系统整理 iOS（Shadowrocket、Stash、Quantumult X）与 Android（v2rayNG、Mihomo、sing-box）移动端代理客户端配置差异、OOM 断流与后台保活排障方法。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/ios-android-proxy-clients-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="iOS 与 Android 代理客户端配置知识与常见断流排查" />
+    <meta name="twitter:description" content="系统整理 iOS（Shadowrocket、Stash、Quantumult X）与 Android（v2rayNG、Mihomo、sing-box）移动端代理客户端配置差异、OOM 断流与后台保活排障方法。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"iOS 与 Android 代理客户端配置知识与常见断流排查","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/ios-android-proxy-clients-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"iOS 与 Android 代理客户端配置知识与常见断流排查","description":"系统整理 iOS（Shadowrocket、Stash、Quantumult X）与 Android（v2rayNG、Mihomo、sing-box）移动端代理客户端配置差异、OOM 断流与后台保活排障方法。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/ios-android-proxy-clients-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Shadowrocket、Stash 和 Quantumult X 怎么选？","acceptedAnswer":{"@type":"Answer","text":"如果你在桌面端已经熟悉 Clash / Mihomo YAML 并希望直接复用配置与覆写，Stash 契合度更高；如果偏好轻量通用的订阅管理，Shadowrocket 上手快；如果需要精细的 HTTP 重写与网络调试能力，可考虑 Quantumult X。"}},{"@type":"Question","name":"为什么开启代理后手机连不上家里路由器管理页或局域网 NAS？","acceptedAnswer":{"@type":"Answer","text":"请检查客户端是否开启了“绕过局域网地址”（或在 YAML 规则中将 `192.168.0.0/16`、`10.0.0.0/8` 设为 `DIRECT`）。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>客户端知识</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">客户端知识</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>iOS 与 Android 代理客户端配置知识与常见断流排查</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>iOS 和 Android 代理客户端分别有哪些常见配置格式差异？手机息屏断流、自动断开或部分 App 无法联网该怎么排查？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>移动端代理依赖系统级 VPN 扩展接口（iOS 为 Network Extension，Android 为 VpnService），因此呈现出与桌面端截然不同的故障模式：iOS 上最常见的是规则集过大触发扩展内存上限（OOM）导致运行片刻自动断开，以及 VPN 描述文件异常；Android 上最常见的是手机厂商后台省电策略杀进程、系统“私人 DNS（DoT）”冲突，以及同时启用了多个 VPN 应用互相顶掉通道。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>在 iOS / iPadOS 中，所有代理客户端都必须通过 <code class="inline-code">NEPacketTunnelProvider</code> 网络扩展运行，苹果系统对该扩展进程施加了严格的内存硬上限。一旦用户在 Shadowrocket、Stash 或 Quantumult X 中叠加了过多大型广告拦截规则集、Geo 数据库或复杂脚本，扩展进程超出内存阈值就会被系统直接终止，表现为状态栏 VPN 图标突然消失。</p>
+<p>在 Android 中，操作系统同一时间只允许一个活跃的 <code class="inline-code">VpnService</code>，且各家定制 ROM（MIUI/HyperOS、ColorOS、OriginOS、HarmonyOS 等）会在锁屏几分钟后积极冻结或清理后台耗电应用，从而造成“前台正常、锁屏断流”。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 确认客户端与订阅格式匹配，并仅通过官方渠道获取应用</h3>
+                <p style="margin:0;">iOS 端 Shadowrocket、Stash、Quantumult X 应仅通过官方 App Store 获取；其中 Stash 兼容 Clash YAML，Shadowrocket 常用通用订阅，Quantumult X 采用分段 Conf 格式。Android 端 v2rayNG / sing-box 请核对 GitHub 官方仓库发布页。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. iOS 排查：精简规则集并核对 VPN 描述文件</h3>
+                <p style="margin:0;">若出现运行一段时间自动断开，停用非必需的大型规则集与冗余脚本；若开关无法打开，前往“设置 → 通用 → VPN 与设备管理”删除旧描述文件后重新授权，并关闭当前 Wi-Fi 的低数据模式。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. Android 排查：关闭电池优化与冲突 VPN</h3>
+                <p style="margin:0;">进入系统“应用管理 → 目标客户端 → 电池/耗电管理”设为“无限制”，开启后台自启动并在多任务栏锁定卡片；确保未同时开启其他广告拦截 VPN 或企业 VPN。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 排查 Android 私人 DNS 与分应用代理名单</h3>
+                <p style="margin:0;">前往系统“网络和互联网 → 私人 DNS”暂时切换为“自动”或“关闭”做对照测试，并检查分应用代理名单与“绕过局域网地址”开关。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在 iOS 上同时加载十余个大型远端 Rule-Set 和重写模块，导致频繁 OOM 闪退。</li>
+<li>把 Clash YAML 链接直接当作 Quantumult X 主配置导入，造成格式不兼容。</li>
+<li>在 Android 上安装来历不明的修改版 APK 或同时运行两个 VPN 工具。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：iOS 刚连上正常，浏览几分钟后状态栏 VPN 图标消失</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>极大概率触发 Network Extension 内存限制，精简规则集、关闭非必要脚本和图标缓存后复测。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：Android 锁屏几分钟后断流，亮屏切回客户端才恢复</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>在系统设置中取消该客户端的电池优化限制、允许后台高耗电并锁定后台任务。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/clients">查看 iOS / Android 客户端官方资料 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/troubleshoot">进入移动端故障排查向导 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">Shadowrocket、Stash 和 Quantumult X 怎么选？</h3>
+                <p style="margin:0;">如果你在桌面端已经熟悉 Clash / Mihomo YAML 并希望直接复用配置与覆写，Stash 契合度更高；如果偏好轻量通用的订阅管理，Shadowrocket 上手快；如果需要精细的 HTTP 重写与网络调试能力，可考虑 Quantumult X。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么开启代理后手机连不上家里路由器管理页或局域网 NAS？</h3>
+                <p style="margin:0;">请检查客户端是否开启了“绕过局域网地址”（或在 YAML 规则中将 <code class="inline-code">192.168.0.0/16</code>、<code class="inline-code">10.0.0.0/8</code> 设为 <code class="inline-code">DIRECT</code>）。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../dns-resolution-and-fakeip-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-connection-timeout-troubleshooting/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理连接失败与 Clash 节点无法连接超时原因深度排查</div>
+                </a>
+              
+
+                <a class="doc-card" href="../privacy-and-local-security-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">浏览器本地配置检查隐私说明与代理配置安全使用指南</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>代理连接失败与 Clash 节点无法连接超时原因深度排查 | Network Connection Toolkit</title>
+    <meta name="description" content="系统排查代理连接失败、Clash 节点全部超时与部分节点无法连接的真实原因：涵盖本地网络、NTP 时间同步、端口监听、协议限制与跨平台命令对照。" />
+    <meta name="keywords" content="代理连接失败, Clash 节点无法连接, 代理连接超时, 网络连接超时原因" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-connection-timeout-troubleshooting/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="代理连接失败与 Clash 节点无法连接超时原因深度排查" />
+    <meta property="og:description" content="系统排查代理连接失败、Clash 节点全部超时与部分节点无法连接的真实原因：涵盖本地网络、NTP 时间同步、端口监听、协议限制与跨平台命令对照。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-connection-timeout-troubleshooting/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="代理连接失败与 Clash 节点无法连接超时原因深度排查" />
+    <meta name="twitter:description" content="系统排查代理连接失败、Clash 节点全部超时与部分节点无法连接的真实原因：涵盖本地网络、NTP 时间同步、端口监听、协议限制与跨平台命令对照。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"代理连接失败与 Clash 节点无法连接超时原因深度排查","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-connection-timeout-troubleshooting/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"代理连接失败与 Clash 节点无法连接超时原因深度排查","description":"系统排查代理连接失败、Clash 节点全部超时与部分节点无法连接的真实原因：涵盖本地网络、NTP 时间同步、端口监听、协议限制与跨平台命令对照。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-connection-timeout-troubleshooting/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么本工具箱不提供“网页一键测速”判断节点是否超时？","acceptedAnswer":{"@type":"Answer","text":"浏览器出于安全沙箱限制无法直接探测本机底层代理端口、路由表或真实 ICMP 丢包。我们拒绝生成伪造的测速动画，而是提供真实可验证的跨平台本机诊断命令。"}},{"@type":"Question","name":"为什么关闭代理后国内网站正常，一开代理就全部超时？","acceptedAnswer":{"@type":"Answer","text":"常见原因包括：系统代理端口与客户端实际监听端口不一致、订阅已过期、策略组误选了失效节点或 REJECT，以及客户端 DNS 配置了当前网络不可达的上游服务器。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>网络故障排查</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">网络故障排查</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>代理连接失败与 Clash 节点无法连接超时原因深度排查</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>代理客户端显示已启动，但所有节点或部分节点全部超时无法连接，应该按什么顺序定位真正原因？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>排查代理连接超时最关键的第一步是区分“故障范围”：如果所有地区、所有协议的节点全部超时，重点检查本机直连网络、系统时钟（NTP）、订阅有效期、本地代理端口与上游 DNS；如果仅部分节点失效而其他节点正常，则无需反复重置系统代理，应聚焦地区线路波动、UDP 协议限速、出口端口限制或客户端内核协议兼容性。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>一次完整的代理连接需要经过四个串联环节：① 应用程序把流量交给本地代理端口或 TUN 虚拟网卡；② 代理内核解析节点域名并向远端入口发起 TCP/UDP 握手；③ 客户端与服务端完成 TLS/协议加密认证（依赖准确的本机时间戳与匹配的协议字段）；④ 远端节点转发请求并返回响应。</p>
+<p>上述任意一环中断，在用户侧往往都表现为“超时（i/o timeout）”或网页打不开。把全局超时、局部失效与核心崩溃三类现象拆开排查，可以避免盲目重装客户端或误改正常配置。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 第一步：先测本机直连网络（区分宽带故障与代理故障）</h3>
+                <p style="margin:0;">暂时关闭代理客户端的系统代理与 TUN，在终端向公网基础 IP 发送 4 次探测包。</p>
+                <pre class="code-block"><code># Windows CMD / PowerShell
+ping -n 4 223.5.5.5
+
+# macOS / Linux Terminal
+ping -c 4 223.5.5.5</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 第二步：核对本机 NTP 时间同步状态（并与 TLS 证书验证区分）</h3>
+                <p style="margin:0;">系统时间误差超过 60 秒会导致 VMess、Trojan 及 TLS 有效期判断失败。只读检查时间状态，不自动修改系统时间。</p>
+                <pre class="code-block"><code># Windows（查询 W32Time 服务状态，非实时精确偏差）
+w32tm /query /status
+
+# macOS（只读查询 NTP 偏差）
+sntp time.apple.com
+
+# Linux（systemd 发行版；非 systemd 可选 chronyc tracking 或 ntpq -p）
+timedatectl status</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 第三步：检查本地监听端口是否处于 LISTEN 状态</h3>
+                <p style="margin:0;">确认客户端确实在预期的 <code class="inline-code">mixed-port</code> 上监听，未被其他程序占用。</p>
+                <pre class="code-block"><code># Windows
+netstat -ano | findstr :7890
+
+# macOS
+lsof -nP -iTCP:7890 -sTCP:LISTEN
+
+# Linux
+ss -ltnp &#39;sport = :7890&#39;</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 第四步：按“地区 / 协议 / 端口”对局部失效节点做对照</h3>
+                <p style="margin:0;">若仅部分节点超时，分别测试同地区的 TCP/TLS 节点与 UDP 类节点（Hysteria2 / TUIC），再切换手机 4G/5G 热点对照验证是否为当前宽带限制。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">5. 第五步：读取客户端 Logs 面板关键字定位根因</h3>
+                <p style="margin:0;">将日志级别调至 <code class="inline-code">info</code> 或 <code class="inline-code">debug</code>，重点识别 <code class="inline-code">i/o timeout</code>（链路/防火墙丢弃）、<code class="inline-code">connection refused</code>（端口未开或被拒）、<code class="inline-code">x509 / tls</code>（证书或时间问题）、<code class="inline-code">unsupported proxy type</code>（内核过旧）。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>发现部分节点超时后，反复重装客户端或重置 Windows 网络栈，忽略了可用节点已证明本机代理链路正常。</li>
+<li>只看节点列表里缓存的历史延迟数字，未更新订阅或未查看实时 Logs 面板。</li>
+<li>将 Windows 专属的 <code class="inline-code">ping -n</code> 或 <code class="inline-code">netstat -ano | findstr</code> 直接照搬到 macOS/Linux 终端执行。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：所有节点均提示 tls handshake error 或认证失败</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>核对本机时区与自动时间同步；若时间无误，结合日志单独核对节点 SNI 与证书配置。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：仅 Hysteria2 / TUIC / WireGuard 节点超时，TCP/TLS 节点正常</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>当前宽带、校园网或企业防火墙对 UDP 存在限速或阻断，优先切换 TCP/TLS 传输协议节点。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：切换手机热点后所有节点立刻恢复，切回宽带再次超时</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>说明故障位于本地路由器、宽带 DNS 或运营商线路策略，重点排查路由器设置与上游 DNS。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/troubleshoot">打开 A/B/C 动态分支故障排查向导 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/validator">检查 Clash / Mihomo YAML 配置 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么本工具箱不提供“网页一键测速”判断节点是否超时？</h3>
+                <p style="margin:0;">浏览器出于安全沙箱限制无法直接探测本机底层代理端口、路由表或真实 ICMP 丢包。我们拒绝生成伪造的测速动画，而是提供真实可验证的跨平台本机诊断命令。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么关闭代理后国内网站正常，一开代理就全部超时？</h3>
+                <p style="margin:0;">常见原因包括：系统代理端口与客户端实际监听端口不一致、订阅已过期、策略组误选了失效节点或 REJECT，以及客户端 DNS 配置了当前网络不可达的上游服务器。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../dns-resolution-and-fakeip-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-port-occupied-and-conflict-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理端口是什么？Windows / macOS / Linux 端口占用排查指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../network-latency-packet-loss-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">网络延迟高与丢包排查：TCP 与 UDP 区别及跨平台诊断命令</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

@@ -238,6 +238,27 @@ textarea.code-input {
 }
 
 @media (max-width: 820px) {
+  .header-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .brand-mark {
+    min-width: 0;
+    font-size: 0.86rem;
+    gap: 7px;
+  }
+
+  .brand-mark span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
   .grid-2 {
     grid-template-columns: 1fr;
   }

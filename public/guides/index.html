@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>网络技术知识与故障排查教程 | Network Connection Toolkit</title>
+    <meta name="description" content="系统整理 Clash / Mihomo YAML 配置检查、代理连接超时排查、DNS 与 Fake-IP、TUN 模式、端口占用及 Windows/macOS/Linux/iOS/Android 客户端技术教程。" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="网络技术知识与故障排查教程 | Network Connection Toolkit" />
+    <meta property="og:description" content="12 篇独立静态网络诊断与 Clash / Mihomo 配置技术专题，配合浏览器本地检查工具使用。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../index.html">
+          <img src="../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../index.html#/">首页</a>
+          <a class="nav-link" href="../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../index.html#/">首页</a>
+      <a class="nav-link" href="../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../index.html">首页</a>
+        <span>/</span>
+        <span>网络技术教程</span>
+      </nav>
+
+      <section class="panel" style="margin-bottom:22px;">
+        <div class="tag-list" style="margin-bottom:8px;">
+          <span class="badge badge-accent">共 12 篇独立静态专题</span>
+          <span class="badge">可被搜索引擎直接索引</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:1.65rem;">网络技术知识与故障排查教程中心</h1>
+        <p style="margin:0 0 14px;color:var(--text-secondary);">
+          围绕 Clash / Mihomo 配置验证、网络故障排查、代理客户端使用与底层网络原理整理的独立技术文档，每篇均直连对应的浏览器本地诊断工具。
+        </p>
+        <div class="tag-list">
+          <a class="btn btn-primary btn-sm" href="../index.html#/validator">打开 YAML 配置检查器</a>
+          <a class="btn btn-sm" href="../index.html#/troubleshoot">打开交互式故障排查向导</a>
+          <a class="btn btn-sm" href="../index.html#/clients">浏览客户端资料库</a>
+        </div>
+      </section>
+
+      
+            <section style="margin-bottom:24px;">
+              <h2 style="margin:0 0 12px;font-size:1.15rem;">Clash / Mihomo 配置</h2>
+              <div class="grid-3">
+                
+                  <a class="panel" href="./clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">Clash / Mihomo 配置</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">系统讲解 Clash 与 Mihomo YAML 配置文件的语法校验方法、常见缩进与引用错误定位、内核兼容性边界及浏览器本地离线检查流程。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./mihomo-config-structure-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">Clash / Mihomo 配置</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">全面解析 Mihomo（原 Clash Meta）YAML 配置文件的核心区块结构：端口、DNS、TUN、proxies、proxy-groups、rules 与 rule-providers 工作机制。</p>
+                  </a>
+                
+              </div>
+            </section>
+          
+
+            <section style="margin-bottom:24px;">
+              <h2 style="margin:0 0 12px;font-size:1.15rem;">网络故障排查</h2>
+              <div class="grid-3">
+                
+                  <a class="panel" href="./proxy-connection-timeout-troubleshooting/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络故障排查</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">代理连接失败与 Clash 节点无法连接超时原因深度排查</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">系统排查代理连接失败、Clash 节点全部超时与部分节点无法连接的真实原因：涵盖本地网络、NTP 时间同步、端口监听、协议限制与跨平台命令对照。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./dns-resolution-and-fakeip-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络故障排查</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">深入解析 DNS 工作原理、ERR_NAME_NOT_RESOLVED 常见原因、Clash/Mihomo Fake-IP 虚拟地址（198.18.x.x）冲突处理与跨平台 DNS 缓存清理命令。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./proxy-port-occupied-and-conflict-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络故障排查</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">代理端口是什么？Windows / macOS / Linux 端口占用排查指南</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">解释代理本地监听端口（mixed-port、socks-port、external-controller）的作用，提供 Windows、macOS、Linux 三平台端口占用排查命令与冲突解决方法。</p>
+                  </a>
+                
+              </div>
+            </section>
+          
+
+            <section style="margin-bottom:24px;">
+              <h2 style="margin:0 0 12px;font-size:1.15rem;">客户端知识</h2>
+              <div class="grid-3">
+                
+                  <a class="panel" href="./clash-verge-rev-setup-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">客户端知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">Clash Verge Rev 配置导入、覆写规则与常见故障排查教程</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">面向 Windows、macOS 与 Linux 用户的 Clash Verge Rev 使用教程：涵盖 YAML 订阅导入、全局覆写脚本、系统代理与 TUN 服务模式配置及常见故障处理。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./windows-macos-linux-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">客户端知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">Windows / macOS 代理设置与 Linux 网络诊断命令全参考</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">汇总 Windows 系统代理与 WinHTTP 重置、macOS 网络代理与端口/DNS 查询、Linux Shell 代理环境变量与 ss/ip/timedatectl 网络诊断命令。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./ios-android-proxy-clients-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">客户端知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">iOS 与 Android 代理客户端配置知识与常见断流排查</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">系统整理 iOS（Shadowrocket、Stash、Quantumult X）与 Android（v2rayNG、Mihomo、sing-box）移动端代理客户端配置差异、OOM 断流与后台保活排障方法。</p>
+                  </a>
+                
+              </div>
+            </section>
+          
+
+            <section style="margin-bottom:24px;">
+              <h2 style="margin:0 0 12px;font-size:1.15rem;">网络技术知识</h2>
+              <div class="grid-3">
+                
+                  <a class="panel" href="./tun-mode-vs-system-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络技术知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">系统代理与 TUN 模式区别及 TUN 无法连接排障指南</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">系统对比操作系统代理（System Proxy）与 TUN 虚拟网卡模式的工作层级差异、适用场景，并提供 TUN 无法开启及 Docker/WSL/VPN 路由冲突排查方法。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./network-latency-packet-loss-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络技术知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">网络延迟高与丢包排查：TCP 与 UDP 区别及跨平台诊断命令</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">讲解 TCP 与 UDP 传输协议的核心区别、晚高峰高延迟与丢包的常见根因、局域网网关对照测试方法以及如何在客户端中优化连接稳定性。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./proxy-rules-and-routing-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络技术知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。</p>
+                  </a>
+                
+
+                  <a class="panel" href="./privacy-and-local-security-guide/index.html" style="display:block;text-decoration:none;">
+                    <div class="tag-list" style="margin-bottom:8px;">
+                      <span class="badge">网络技术知识</span>
+                    </div>
+                    <h3 style="margin:0 0 8px;font-size:0.96rem;color:var(--text-primary);line-height:1.45;">浏览器本地配置检查隐私说明与代理配置安全使用指南</h3>
+                    <p style="margin:0;font-size:0.84rem;color:var(--text-secondary);">说明为什么不要向未知在线网站上传 Clash / Mihomo 配置文件与订阅链接，介绍 Network Connection Toolkit 纯本地解析机制及配置文件安全基线。</p>
+                  </a>
+                
+              </div>
+            </section>
+          
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../index.html#/validator">YAML 检查</a>
+          <a href="../index.html#/troubleshoot">故障排查</a>
+          <a href="../index.html#/clients">客户端资料</a>
+          <a href="../guides/index.html">技术教程</a>
+          <a href="../index.html#/brand">品牌服务</a>
+          <a href="../index.html#/faq">FAQ 与反馈</a>
+          <a href="../index.html#/privacy">隐私说明</a>
+          <a href="../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

@@ -40,7 +40,7 @@ export function renderAppShell(root: HTMLElement, currentRoute: string): HTMLEle
                 (item) => `
               <a
                 class="nav-link ${currentRoute === item.id ? 'active' : ''}"
-                href="${item.hash}"
+                href="${item.href}"
               >${escapeHtml(item.label)}</a>
             `,
               )
@@ -68,7 +68,7 @@ export function renderAppShell(root: HTMLElement, currentRoute: string): HTMLEle
             (item) => `
           <a
             class="nav-link ${currentRoute === item.id ? 'active' : ''}"
-            href="${item.hash}"
+            href="${item.href}"
           >${escapeHtml(item.label)}</a>
         `,
           )
@@ -86,10 +86,12 @@ export function renderAppShell(root: HTMLElement, currentRoute: string): HTMLEle
             <a href="#/validator">YAML 检查</a>
             <a href="#/troubleshoot">故障排查</a>
             <a href="#/clients">客户端资料</a>
-            <a href="#/brand">品牌服务与披露</a>
+            <a href="./guides/index.html">技术教程</a>
+            <a href="#/brand">品牌服务</a>
             <a href="#/faq">FAQ 与反馈</a>
             <a href="#/privacy">隐私说明</a>
             <a href="#/disclaimer">免责声明</a>
+            <a href="${escapeHtml(projectMeta.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
         </div>
       </footer>

@@ -1,3 +1,4 @@
+import { renderBrandEntryCard } from '../components/brandBanner';
 import { escapeHtml } from '../components/dom';
 import { clientResources, type PlatformTag } from '../data/clients';
 
@@ -115,6 +116,14 @@ export function renderClientsPage(container: HTMLElement): void {
                 .join('')
         }
       </div>
+      <section class="section">
+        ${renderBrandEntryCard({
+          contextTitle: '客户端配套官方服务说明',
+          contextHint:
+            '了解我方自有品牌官方网络服务及其客户端支持清单（当前资料待配置，仅展示真实官方信息）。',
+          compact: true,
+        })}
+      </section>
     `;
 
     container.querySelectorAll<HTMLButtonElement>('[data-platform]').forEach((btn) => {

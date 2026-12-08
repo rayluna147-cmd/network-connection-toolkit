@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南 | Network Connection Toolkit</title>
+    <meta name="description" content="深入解析 DNS 工作原理、ERR_NAME_NOT_RESOLVED 常见原因、Clash/Mihomo Fake-IP 虚拟地址（198.18.x.x）冲突处理与跨平台 DNS 缓存清理命令。" />
+    <meta name="keywords" content="DNS 解析异常, DNS 工作原理, Fake-IP 冲突, ERR_NAME_NOT_RESOLVED" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/dns-resolution-and-fakeip-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南" />
+    <meta property="og:description" content="深入解析 DNS 工作原理、ERR_NAME_NOT_RESOLVED 常见原因、Clash/Mihomo Fake-IP 虚拟地址（198.18.x.x）冲突处理与跨平台 DNS 缓存清理命令。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/dns-resolution-and-fakeip-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南" />
+    <meta name="twitter:description" content="深入解析 DNS 工作原理、ERR_NAME_NOT_RESOLVED 常见原因、Clash/Mihomo Fake-IP 虚拟地址（198.18.x.x）冲突处理与跨平台 DNS 缓存清理命令。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/dns-resolution-and-fakeip-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南","description":"深入解析 DNS 工作原理、ERR_NAME_NOT_RESOLVED 常见原因、Clash/Mihomo Fake-IP 虚拟地址（198.18.x.x）冲突处理与跨平台 DNS 缓存清理命令。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/dns-resolution-and-fakeip-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么 `nslookup` 返回 `198.18.x.x`？这是被劫持了吗？","acceptedAnswer":{"@type":"Answer","text":"不是恶意劫持。`198.18.0.0/15` 是 RFC 2544 定义的基准测试保留网段，Clash / Mihomo 在开启 `fake-ip` 模式时默认使用该网段分配虚拟映射地址。"}},{"@type":"Question","name":"Fake-IP 和 Redir-Host 应该选哪一个？","acceptedAnswer":{"@type":"Answer","text":"日常网页浏览与移动设备使用 Fake-IP 响应更快；若你的环境大量依赖局域网内网域名、企业工具或特定联机软件，可在 Fake-IP 中补充 `fake-ip-filter`，或直接切至 Redir-Host。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>网络故障排查</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">网络故障排查</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>开启或关闭代理后频繁出现 ERR_NAME_NOT_RESOLVED、域名无法解析或解析返回 198.18.x.x 导致软件异常，该如何定位和修复？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>DNS 解析异常通常分为两类：一类是“全部域名无法解析”，多由客户端退出后网卡残留无效本地 DNS（如 127.0.0.1 / 198.18.0.2）或上游 <code class="inline-code">dns.nameserver</code> 不可达造成；另一类是“仅部分应用异常且解析返回 198.18.x.x”，这是 Clash / Mihomo Fake-IP 模式的特征，只需将受影响的域名加入 <code class="inline-code">fake-ip-filter</code> 或改用 <code class="inline-code">redir-host</code> 对照即可解决。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>DNS（Domain Name System）负责把人类可读的域名（如 <code class="inline-code">example.com</code>）翻译成网络层可路由的 IP 地址。在未启用代理时，应用向操作系统配置的本地/路由器 DNS 发起查询；启用代理客户端后，为了按域名做分流并避免 DNS 污染，Clash / Mihomo 通常会接管 DNS 请求。</p>
+<p>Fake-IP 是 Clash / Mihomo 常见的增强模式：当应用请求解析域名时，内核立刻返回一个保留网段内的虚拟 IP（默认 <code class="inline-code">198.18.0.1/16</code>）并记录“虚拟 IP ↔ 真实域名”的映射表，等应用真正发起连接时再按域名匹配分流规则。这显著减少了直连/代理前的等待延迟，但某些游戏反作弊组件、企业内网工具、P2P 软件或时间同步服务会校验真实公网/内网 IP，遇到 <code class="inline-code">198.18.x.x</code> 就会报错。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 查看当前操作系统网卡实际生效的 DNS 服务器</h3>
+                <p style="margin:0;">确认客户端关闭后未残留失效的本地回环或虚拟网卡 DNS。</p>
+                <pre class="code-block"><code># Windows
+ipconfig /all
+
+# macOS
+scutil --dns
+
+# Linux (systemd-resolved)
+resolvectl status</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 在终端验证域名解析结果（识别超时还是命中 Fake-IP）</h3>
+                <p style="margin:0;">观察返回的是真实 IP、198.18.x.x 虚拟 IP，还是直接超时。</p>
+                <pre class="code-block"><code># Windows
+nslookup example.com
+
+# macOS / Linux
+dig example.com +short</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 刷新操作系统与浏览器 DNS 缓存</h3>
+                <p style="margin:0;">修改配置或切换模式后，清理系统与 Chromium 浏览器（<code class="inline-code">chrome://net-internals/#dns</code>）缓存。</p>
+                <pre class="code-block"><code># Windows
+ipconfig /flushdns
+
+# macOS
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+
+# Linux (systemd-resolved)
+sudo resolvectl flush-caches</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 为不兼容 Fake-IP 的应用配置 fake-ip-filter</h3>
+                <p style="margin:0;">将局域网域名、NTP 域名及特定游戏/办公域名加入 <code class="inline-code">dns.fake-ip-filter</code>，重载配置并重启目标软件。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在 <code class="inline-code">dns.nameserver</code> 中只填写了当前网络直连不可达的境外明文 IP DNS，导致所有域名（包括节点自身域名）都无法解析。</li>
+<li>修改 <code class="inline-code">fake-ip-filter</code> 后未清理系统和浏览器旧缓存，软件仍拿着之前缓存的 <code class="inline-code">198.18.x.x</code> 地址连接。</li>
+<li>Android 上同时开启了系统“私人 DNS（DoT）”与代理客户端内置 DNS，导致部分 App 解析冲突。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：关闭代理客户端后所有网页均报 ERR_NAME_NOT_RESOLVED</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>检查网卡 DNS 是否残留 127.0.0.1 或 198.18.0.2，恢复为“自动获取 DNS”并刷新缓存。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：特定内网域名或联机软件解析出 198.18.x.x 后无法通信</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>将该域名通配符加入 <code class="inline-code">dns.fake-ip-filter</code>，必要时将 <code class="inline-code">enhanced-mode</code> 切换为 <code class="inline-code">redir-host</code> 对照。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/troubleshoot">进入 DNS 解析异常排查向导 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/validator">校验 YAML 中的 dns 配置段 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么 <code class="inline-code">nslookup</code> 返回 <code class="inline-code">198.18.x.x</code>？这是被劫持了吗？</h3>
+                <p style="margin:0;">不是恶意劫持。<code class="inline-code">198.18.0.0/15</code> 是 RFC 2544 定义的基准测试保留网段，Clash / Mihomo 在开启 <code class="inline-code">fake-ip</code> 模式时默认使用该网段分配虚拟映射地址。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">Fake-IP 和 Redir-Host 应该选哪一个？</h3>
+                <p style="margin:0;">日常网页浏览与移动设备使用 Fake-IP 响应更快；若你的环境大量依赖局域网内网域名、企业工具或特定联机软件，可在 Fake-IP 中补充 <code class="inline-code">fake-ip-filter</code>，或直接切至 Redir-Host。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../proxy-connection-timeout-troubleshooting/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理连接失败与 Clash 节点无法连接超时原因深度排查</div>
+                </a>
+              
+
+                <a class="doc-card" href="../tun-mode-vs-system-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">系统代理与 TUN 模式区别及 TUN 无法连接排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../mihomo-config-structure-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>浏览器本地配置检查隐私说明与代理配置安全使用指南 | Network Connection Toolkit</title>
+    <meta name="description" content="说明为什么不要向未知在线网站上传 Clash / Mihomo 配置文件与订阅链接，介绍 Network Connection Toolkit 纯本地解析机制及配置文件安全基线。" />
+    <meta name="keywords" content="代理配置隐私保护, YAML 本地解析, 配置安全使用指南" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/privacy-and-local-security-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="浏览器本地配置检查隐私说明与代理配置安全使用指南" />
+    <meta property="og:description" content="说明为什么不要向未知在线网站上传 Clash / Mihomo 配置文件与订阅链接，介绍 Network Connection Toolkit 纯本地解析机制及配置文件安全基线。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/privacy-and-local-security-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="浏览器本地配置检查隐私说明与代理配置安全使用指南" />
+    <meta name="twitter:description" content="说明为什么不要向未知在线网站上传 Clash / Mihomo 配置文件与订阅链接，介绍 Network Connection Toolkit 纯本地解析机制及配置文件安全基线。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"浏览器本地配置检查隐私说明与代理配置安全使用指南","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/privacy-and-local-security-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"浏览器本地配置检查隐私说明与代理配置安全使用指南","description":"说明为什么不要向未知在线网站上传 Clash / Mihomo 配置文件与订阅链接，介绍 Network Connection Toolkit 纯本地解析机制及配置文件安全基线。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/privacy-and-local-security-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这个网站会使用 Cookie 或第三方统计追踪我的配置吗？","acceptedAnswer":{"@type":"Answer","text":"不会。本站未植入第三方广告追踪脚本，仅在浏览器 `localStorage` 中保存一个非敏感键 `nct-theme`（记录深色/浅色主题偏好）。"}},{"@type":"Question","name":"如何自行验证 YAML 检查器真的没有上传数据？","acceptedAnswer":{"@type":"Answer","text":"打开浏览器开发者工具（F12）切换到 Network（网络）面板，清空记录后再粘贴 YAML 并点击检查，即可确认 0 条配置上传请求；此外本项目前端源码已在 GitHub 完全公开可供审计。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>网络技术知识</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">网络技术知识</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>浏览器本地配置检查隐私说明与代理配置安全使用指南</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>为什么不能随意把 Clash / Mihomo 配置文件或订阅链接粘贴到带后端的在线转换/检测网站？日常配置有哪些安全红线？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>一份完整的代理配置文件包含节点服务器地址、端口、密码、UUID、TLS 参数乃至账户专属订阅 Token，一旦上传到不可信的第三方服务器，就可能导致流量被盗用、账号凭证泄露或被记录访问习惯。安全做法是：仅使用纯浏览器本地运行、无后端上传的检查工具，在求助或提交 GitHub Issue 前务必脱敏，并关闭公网未鉴权的 <code class="inline-code">external-controller</code> 与 <code class="inline-code">allow-lan</code>。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>Network Connection Toolkit 从架构上采用“纯静态前端 + 浏览器本地内存计算”设计：YAML 语法解析（<code class="inline-code">js-yaml</code>）与结构检查逻辑全部打包在静态 JavaScript 中，直接运行在你的本地浏览器里。项目无后端数据库、无配置接收接口、无第三方行为追踪脚本，也不在浏览器控制台打印你的敏感配置内容。</p>
+<p>你可以在浏览器开发者工具（F12 → Network 面板）中随时核验：粘贴 YAML 并点击“执行检查”时，不会产生任何对外上传请求；刷新或关闭页面后，内存中的临时输入随即销毁。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 提交 Issue 或分享排障日志前执行脱敏</h3>
+                <p style="margin:0;">使用占位域名 <code class="inline-code">example.invalid</code>、示例 IP <code class="inline-code">203.0.113.10</code> 和占位密码 <code class="inline-code">CHANGE_ME</code> 替换真实节点信息，删除任何包含 <code class="inline-code">token=</code> 或个人账号标识的订阅 URL。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 加固本地控制端口与局域网共享设置</h3>
+                <p style="margin:0;">将 <code class="inline-code">external-controller</code> 绑定到 <code class="inline-code">127.0.0.1:9090</code>；若确实需要绑定 <code class="inline-code">0.0.0.0</code>，务必配置强随机 <code class="inline-code">secret</code>；在咖啡馆、酒店等公共 Wi-Fi 下保持 <code class="inline-code">allow-lan: false</code>。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 仅从官方仓库或官方应用商店下载客户端</h3>
+                <p style="margin:0;">切勿安装来历不明的网盘安装包、第三方重打包客户端或不明企业签名包，避免恶意程序窃取订阅配置。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 手动核验诊断命令，不盲目运行来历不明的一键脚本</h3>
+                <p style="margin:0;">本工具箱提供的 Windows / macOS / Linux 诊断命令均为透明、只读的标准系统命令，仅供你理解用途后在本地手动执行，不会自动提权或修改系统时间。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在 GitHub Issue 或公开论坛求助时直接把完整 <code class="inline-code">config.yaml</code> 或订阅链接整段贴出，导致订阅被爬虫抓走耗尽流量。</li>
+<li>在公共 Wi-Fi 环境下开启 <code class="inline-code">allow-lan: true</code> 且不设密码，使同网段他人可以蹭用本地代理端口。</li>
+<li>为了测试语法把真实配置粘贴到带有服务端日志记录的在线格式化网站。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：不慎在公开场合泄露了订阅链接或节点密码</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>立即删除公开帖文，并登录你的服务提供方官方后台重置订阅链接/密码，随后在各设备重新导入新订阅。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：YAML 检查器提示 EXPOSED_CONTROLLER 或 ALLOW_LAN_NO_AUTH</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>将 <code class="inline-code">external-controller</code> 改回 <code class="inline-code">127.0.0.1:9090</code> 或补充强 <code class="inline-code">secret</code>，非必要时关闭 <code class="inline-code">allow-lan</code>。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/validator">使用零上传本地 YAML 检查器 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/privacy">阅读完整隐私保护承诺 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">这个网站会使用 Cookie 或第三方统计追踪我的配置吗？</h3>
+                <p style="margin:0;">不会。本站未植入第三方广告追踪脚本，仅在浏览器 <code class="inline-code">localStorage</code> 中保存一个非敏感键 <code class="inline-code">nct-theme</code>（记录深色/浅色主题偏好）。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">如何自行验证 YAML 检查器真的没有上传数据？</h3>
+                <p style="margin:0;">打开浏览器开发者工具（F12）切换到 Network（网络）面板，清空记录后再粘贴 YAML 并点击检查，即可确认 0 条配置上传请求；此外本项目前端源码已在 GitHub 完全公开可供审计。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-port-occupied-and-conflict-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理端口是什么？Windows / macOS / Linux 端口占用排查指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../ios-android-proxy-clients-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">客户端知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">iOS 与 Android 代理客户端配置知识与常见断流排查</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

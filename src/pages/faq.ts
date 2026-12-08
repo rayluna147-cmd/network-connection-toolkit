@@ -37,7 +37,7 @@ export function renderFaqPage(container: HTMLElement): void {
         <article class="doc-card">
           <h3 style="font-size:0.98rem;margin-bottom:6px;">4. 本项目与“品牌服务”页面展示的服务是什么关系？</h3>
           <p style="margin:0;font-size:0.9rem;">
-            本项目是开源网络连接诊断工具箱，同时在独立页面提供单一品牌的商业推广展示位，并明确披露推广佣金关系。本项目不伪装成中立评测机构，也不提供多品牌排行榜。
+            本项目是免费开放的本地网络连接诊断工具箱，同时在独立的“品牌服务”页面集中展示维护团队自有网络服务品牌的官方信息，不伪装成中立评测机构，也不提供多品牌排行榜。
           </p>
         </article>
       </div>

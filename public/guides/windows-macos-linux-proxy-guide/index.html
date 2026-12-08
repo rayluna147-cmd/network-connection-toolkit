@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Windows / macOS 代理设置与 Linux 网络诊断命令全参考 | Network Connection Toolkit</title>
+    <meta name="description" content="汇总 Windows 系统代理与 WinHTTP 重置、macOS 网络代理与端口/DNS 查询、Linux Shell 代理环境变量与 ss/ip/timedatectl 网络诊断命令。" />
+    <meta name="keywords" content="Windows 代理设置, macOS 代理设置, Linux 网络诊断" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/windows-macos-linux-proxy-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Windows / macOS 代理设置与 Linux 网络诊断命令全参考" />
+    <meta property="og:description" content="汇总 Windows 系统代理与 WinHTTP 重置、macOS 网络代理与端口/DNS 查询、Linux Shell 代理环境变量与 ss/ip/timedatectl 网络诊断命令。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/windows-macos-linux-proxy-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Windows / macOS 代理设置与 Linux 网络诊断命令全参考" />
+    <meta name="twitter:description" content="汇总 Windows 系统代理与 WinHTTP 重置、macOS 网络代理与端口/DNS 查询、Linux Shell 代理环境变量与 ss/ip/timedatectl 网络诊断命令。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"Windows / macOS 代理设置与 Linux 网络诊断命令全参考","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/windows-macos-linux-proxy-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Windows / macOS 代理设置与 Linux 网络诊断命令全参考","description":"汇总 Windows 系统代理与 WinHTTP 重置、macOS 网络代理与端口/DNS 查询、Linux Shell 代理环境变量与 ss/ip/timedatectl 网络诊断命令。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/windows-macos-linux-proxy-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么要把 `ss -tlnp | grep :7890` 换成 `ss -ltnp 'sport = :7890'`？","acceptedAnswer":{"@type":"Answer","text":"使用 `ss` 原生过滤表达式可以精确匹配本机监听源端口 `7890`，避免 `grep :7890` 误匹配包含 `7890` 子串的其他端口号（例如 `17890` 或 `78901`），也更简洁规范。"}},{"@type":"Question","name":"在终端如何取消已设置的临时代理环境变量？","acceptedAnswer":{"@type":"Answer","text":"Windows PowerShell 可执行 `Remove-Item Env:HTTP_PROXY,Env:HTTPS_PROXY -ErrorAction SilentlyContinue`；macOS / Linux Shell 可执行 `unset HTTP_PROXY HTTPS_PROXY ALL_PROXY`。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>客户端知识</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">客户端知识</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>Windows / macOS 代理设置与 Linux 网络诊断命令全参考</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>Windows、macOS 和 Linux 三个平台在系统代理设置、终端代理环境变量及网络诊断命令上分别有哪些差异？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>三大桌面操作系统在代理机制与诊断工具上差异显著：Windows 区分 WinINet（图形界面系统代理）、WinHTTP（系统服务代理）与 UWP 回环限制，诊断命令以 <code class="inline-code">ping -n</code>、<code class="inline-code">netstat -ano</code>、<code class="inline-code">ipconfig</code>、<code class="inline-code">route print</code> 为主；macOS 通过系统网络偏好设置管理代理，诊断常用 <code class="inline-code">ping -c</code>、<code class="inline-code">lsof</code>、<code class="inline-code">scutil --dns</code>、<code class="inline-code">netstat -rn</code>；Linux 桌面环境与终端多依赖 <code class="inline-code">HTTP_PROXY</code> / <code class="inline-code">HTTPS_PROXY</code> 环境变量，诊断推荐使用 <code class="inline-code">ss -ltnp</code>、<code class="inline-code">ip route</code>、<code class="inline-code">dig</code> 与 <code class="inline-code">timedatectl</code>。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>很多跨平台用户遇到网络排障失败，是因为直接把 Windows 教程里的 CMD 命令复制到了 macOS Terminal 或 Linux Shell（例如 <code class="inline-code">ping -n</code> 在 macOS/Linux 上参数含义完全不同，<code class="inline-code">findstr</code> 仅存在于 Windows），或者在 Windows 退出客户端后忽略了残留的系统代理开关。</p>
+<p>掌握三平台各自原生的只读诊断命令，可以在不安装额外检测软件、不修改系统关键配置的前提下，快速确认“直连连通性 → 监听端口 → DNS 解析 → 路由表”四层状态。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. Windows：系统代理排查、WinHTTP 检查与 PowerShell 临时代理</h3>
+                <p style="margin:0;">退出代理软件后若浏览器断网，先前往“设置 → 网络和 Internet → 代理”关闭残留开关；终端 CLI 如需临时走代理，在当前 PowerShell 会话设置环境变量即可。</p>
+                <pre class="code-block"><code># 检查 WinHTTP 代理残留
+netsh winhttp show proxy
+
+# 当前 PowerShell 会话临时启用代理（替换 7890 为实际端口）
+$env:HTTPS_PROXY=&quot;http://127.0.0.1:7890&quot;
+$env:HTTP_PROXY=&quot;http://127.0.0.1:7890&quot;
+
+# 绕过浏览器测试本地代理端口连通性
+curl.exe -I -x http://127.0.0.1:7890 https://www.gstatic.com/generate_204</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. macOS：网络代理检查与原生只读诊断命令</h3>
+                <p style="margin:0;">在“系统设置 → 网络 → 当前网络 → 详细信息 → 代理”核对 HTTP/HTTPS/SOCKS 代理端口，并在 Terminal 中按需使用原生命令核对端口与 DNS。</p>
+                <pre class="code-block"><code># 检查本地 7890 端口监听进程
+lsof -nP -iTCP:7890 -sTCP:LISTEN
+
+# 查看当前生效 DNS 解析器
+scutil --dns
+
+# 查看内核路由表
+netstat -rn</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. Linux：终端代理变量与原生 ss / ip / timedatectl 诊断</h3>
+                <p style="margin:0;">Linux 服务器或桌面终端通常按会话配置 <code class="inline-code">export HTTPS_PROXY</code>，并推荐使用现代 <code class="inline-code">iproute2</code> 工具集（<code class="inline-code">ss</code>、<code class="inline-code">ip</code>）进行只读诊断。</p>
+                <pre class="code-block"><code># 使用 ss 原生过滤检查 TCP 7890 监听端口
+ss -ltnp &#39;sport = :7890&#39;
+
+# 查看主路由表
+ip route show
+
+# systemd 发行版查看时间同步（非 systemd 可选 chronyc tracking / ntpq -p）
+timedatectl status</code></pre>
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在 Windows PowerShell 中直接运行 <code class="inline-code">curl -I</code> 触发了 <code class="inline-code">Invoke-WebRequest</code> 别名导致参数报错（应使用 <code class="inline-code">curl.exe</code>）。</li>
+<li>在非 systemd 的 Linux 容器或发行版中执行 <code class="inline-code">timedatectl</code> 报错，未改用 <code class="inline-code">chronyc tracking</code> 或 <code class="inline-code">ntpq -p</code>。</li>
+<li>在终端设置了 <code class="inline-code">HTTPS_PROXY</code> 后关闭了代理客户端却忘记取消变量，导致同窗口内 <code class="inline-code">git</code> / <code class="inline-code">npm</code> 全部报连接被拒。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：Windows 浏览器正常但 Microsoft Store 等 UWP 应用无法联网</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>使用代理客户端内置的“UWP 回环豁免”工具放行目标应用，或改用 TUN 模式。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：Linux 执行 <code class="inline-code">ss -ltnp &#39;sport = :7890&#39;</code> 无输出</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>无输出可能表示端口未监听，也可能是客户端实际监听了 7897 等其他端口，请先核对配置文件中的端口数值。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/troubleshoot">交互式跨平台故障排查向导 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/clients">桌面端客户端资料库 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么要把 <code class="inline-code">ss -tlnp | grep :7890</code> 换成 <code class="inline-code">ss -ltnp &#39;sport = :7890&#39;</code>？</h3>
+                <p style="margin:0;">使用 <code class="inline-code">ss</code> 原生过滤表达式可以精确匹配本机监听源端口 <code class="inline-code">7890</code>，避免 <code class="inline-code">grep :7890</code> 误匹配包含 <code class="inline-code">7890</code> 子串的其他端口号（例如 <code class="inline-code">17890</code> 或 <code class="inline-code">78901</code>），也更简洁规范。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">在终端如何取消已设置的临时代理环境变量？</h3>
+                <p style="margin:0;">Windows PowerShell 可执行 <code class="inline-code">Remove-Item Env:HTTP_PROXY,Env:HTTPS_PROXY -ErrorAction SilentlyContinue</code>；macOS / Linux Shell 可执行 <code class="inline-code">unset HTTP_PROXY HTTPS_PROXY ALL_PROXY</code>。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../proxy-port-occupied-and-conflict-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理端口是什么？Windows / macOS / Linux 端口占用排查指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../tun-mode-vs-system-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">系统代理与 TUN 模式区别及 TUN 无法连接排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../clash-verge-rev-setup-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">客户端知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash Verge Rev 配置导入、覆写规则与常见故障排查教程</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

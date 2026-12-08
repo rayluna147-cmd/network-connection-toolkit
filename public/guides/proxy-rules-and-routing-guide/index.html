@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战 | Network Connection Toolkit</title>
+    <meta name="description" content="系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。" />
+    <meta name="keywords" content="代理规则与分流原理, Clash 规则配置教程, MATCH 规则位置" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战" />
+    <meta property="og:description" content="系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战" />
+    <meta name="twitter:description" content="系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战","description":"系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"黑名单模式和白名单模式在 rules 上有什么区别？","acceptedAnswer":{"@type":"Answer","text":"黑名单模式通常把常见需代理域名指向 `PROXY`，最后用 `MATCH,DIRECT` 兜底（默认直连）；白名单模式则把国内与局域网规则指向 `DIRECT`（如 `GEOIP,CN,DIRECT`），最后用 `MATCH,PROXY` 兜底（默认代理）。"}},{"@type":"Question","name":"为什么在 rules 中修改了某条规则后没有立刻生效？","acceptedAnswer":{"@type":"Answer","text":"客户端对已建立的长连接不会中途改道，同时浏览器可能缓存了旧连接或 DNS。重载配置后建议清理浏览器缓存并刷新页面，或断开旧连接再观察。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>网络技术知识</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">网络技术知识</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>代理客户端是如何决定哪些网站走直连、哪些走代理的？编写 Clash / Mihomo rules 时有哪些必须遵守的顺序原则？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>Clash / Mihomo 的分流引擎遵循严格的“自上而下、首次命中即停止（First Match Wins）”原则。当一个网络请求到达内核时，引擎按 <code class="inline-code">rules</code> 列表从第 1 条开始依次匹配域名、IP 网段、地理位置或规则集，命中第一条符合条件的规则后立即交由对应策略组（或 <code class="inline-code">DIRECT</code> / <code class="inline-code">REJECT</code>）处理，不再继续往下匹配；最后的 <code class="inline-code">MATCH</code> 规则负责兜底处理所有未命中前述条件的流量。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>如果把 <code class="inline-code">mode</code> 设为 <code class="inline-code">global</code>（全局模式），所有流量都会绕道代理节点，不仅浪费流量额度，还会让本应直连的国内站点变慢；而 <code class="inline-code">rule</code>（规则模式）允许按目标域名或 IP 精细分流。</p>
+<p>规则按匹配成本与精确度可分为三类：① 纯域名规则（<code class="inline-code">DOMAIN</code>、<code class="inline-code">DOMAIN-SUFFIX</code>、<code class="inline-code">DOMAIN-KEYWORD</code>），无需触发额外 DNS 解析即可完成判断，速度最快；② IP 与地理规则（<code class="inline-code">IP-CIDR</code>、<code class="inline-code">IP-CIDR6</code>、<code class="inline-code">GEOIP</code>），若请求原本是域名且未加 <code class="inline-code">no-resolve</code>，引擎会先解析出 IP 再做比对；③ 兜底规则（<code class="inline-code">MATCH</code>），无条件命中所有剩余流量，因此永远只能放在列表最末尾。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 按“精确覆写 → 局域网直连 → 域名规则 → 地理规则 → 兜底”排序</h3>
+                <p style="margin:0;">将你自己手动指定的特例域名（强制直连或强制代理）放在最顶部，确保优先级最高。</p>
+                <pre class="code-block"><code>rules:
+  # 1. 局域网与本地回环优先直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+
+  # 2. 自定义域名分流规则
+  - DOMAIN-SUFFIX,example.com,PROXY
+
+  # 3. 地理与兜底规则
+  - GEOIP,CN,DIRECT
+  - MATCH,PROXY</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 核对所有规则目标名是否存在于 proxy-groups 或内置策略</h3>
+                <p style="margin:0;">每一条规则的最终目标必须是已定义的策略组名、节点名，或内置的 <code class="inline-code">DIRECT</code>、<code class="inline-code">REJECT</code>、<code class="inline-code">REJECT-DROP</code>、<code class="inline-code">PASS</code>。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 在客户端 Connections 面板验证实际命中规则</h3>
+                <p style="margin:0;">访问目标站点后打开客户端 Connections 面板，查看该连接显示的 <code class="inline-code">Rule</code> 字段与出站链，确认与预期一致。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>把 <code class="inline-code">MATCH,PROXY</code> 写在 <code class="inline-code">rules</code> 列表前部，导致后面的直连规则永远无法生效。</li>
+<li>规则逗号误用了中文全角逗号 <code class="inline-code">，</code>，导致内核解析配置失败。</li>
+<li>规则目标名与策略组名差了一个空格或表情符号，引发 <code class="inline-code">rule target not found</code> 错误。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：明明写了某域名直连规则，却依然走了代理</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>检查该规则上方是否存在更宽泛的规则提前命中（如 <code class="inline-code">DOMAIN-KEYWORD</code> 或误置的 <code class="inline-code">MATCH</code>），并确认客户端当前模式是 <code class="inline-code">rule</code> 而非 <code class="inline-code">global</code>。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：国内网站变慢或无法打开</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>确认 <code class="inline-code">GEOIP,CN,DIRECT</code> 位于 <code class="inline-code">MATCH</code> 之前，且未在策略组中把直连规则误指向代理节点。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/validator">使用 YAML 检查器校验 rules 与 MATCH 位置 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/troubleshoot">排查连接成功但无法访问网络 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">黑名单模式和白名单模式在 rules 上有什么区别？</h3>
+                <p style="margin:0;">黑名单模式通常把常见需代理域名指向 <code class="inline-code">PROXY</code>，最后用 <code class="inline-code">MATCH,DIRECT</code> 兜底（默认直连）；白名单模式则把国内与局域网规则指向 <code class="inline-code">DIRECT</code>（如 <code class="inline-code">GEOIP,CN,DIRECT</code>），最后用 <code class="inline-code">MATCH,PROXY</code> 兜底（默认代理）。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么在 rules 中修改了某条规则后没有立刻生效？</h3>
+                <p style="margin:0;">客户端对已建立的长连接不会中途改道，同时浏览器可能缓存了旧连接或 DNS。重载配置后建议清理浏览器缓存并刷新页面，或断开旧连接再观察。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../mihomo-config-structure-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</div>
+                </a>
+              
+
+                <a class="doc-card" href="../clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../dns-resolution-and-fakeip-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">DNS 解析异常、工作原理与 Fake-IP 冲突排查完全指南</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

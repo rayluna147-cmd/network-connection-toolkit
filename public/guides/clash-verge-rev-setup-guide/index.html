@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clash Verge Rev 配置导入、覆写规则与常见故障排查教程 | Network Connection Toolkit</title>
+    <meta name="description" content="面向 Windows、macOS 与 Linux 用户的 Clash Verge Rev 使用教程：涵盖 YAML 订阅导入、全局覆写脚本、系统代理与 TUN 服务模式配置及常见故障处理。" />
+    <meta name="keywords" content="Clash Verge Rev 配置, Clash Verge Rev 使用教程, Clash 配置导入教程" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-verge-rev-setup-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Clash Verge Rev 配置导入、覆写规则与常见故障排查教程" />
+    <meta property="og:description" content="面向 Windows、macOS 与 Linux 用户的 Clash Verge Rev 使用教程：涵盖 YAML 订阅导入、全局覆写脚本、系统代理与 TUN 服务模式配置及常见故障处理。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-verge-rev-setup-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Clash Verge Rev 配置导入、覆写规则与常见故障排查教程" />
+    <meta name="twitter:description" content="面向 Windows、macOS 与 Linux 用户的 Clash Verge Rev 使用教程：涵盖 YAML 订阅导入、全局覆写脚本、系统代理与 TUN 服务模式配置及常见故障处理。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"Clash Verge Rev 配置导入、覆写规则与常见故障排查教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-verge-rev-setup-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Clash Verge Rev 配置导入、覆写规则与常见故障排查教程","description":"面向 Windows、macOS 与 Linux 用户的 Clash Verge Rev 使用教程：涵盖 YAML 订阅导入、全局覆写脚本、系统代理与 TUN 服务模式配置及常见故障处理。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-verge-rev-setup-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Clash Verge Rev 的默认端口是 7890 还是 7897？","acceptedAnswer":{"@type":"Answer","text":"较新的 Clash Verge Rev 默认混合端口通常为 7897，部分旧配置或手动模板使用 7890。实际请以客户端“设置 → 端口设置”中显示的数值为准。"}},{"@type":"Question","name":"开启 TUN 模式后还需要同时开启系统代理吗？","acceptedAnswer":{"@type":"Answer","text":"大多数桌面场景下开启 TUN 后即可接管系统流量，不必同时开启系统代理；但在少数局域网或特定应用环境下，可根据实际连通情况择一启用，避免路由与代理叠加干扰。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>客户端知识</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">客户端知识</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>Clash Verge Rev 配置导入、覆写规则与常见故障排查教程</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>如何在 Windows / macOS / Linux 上正确配置 Clash Verge Rev，避免订阅更新覆盖本地修改，并解决系统代理与 TUN 模式异常？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>Clash Verge Rev 是基于 Tauri 与 Mihomo 内核的跨平台桌面端 GUI 客户端。推荐做法是：通过官方渠道安装客户端，在“订阅（Profiles）”页导入 Clash/Mihomo YAML 订阅，需要自定义 DNS、端口或分流规则时使用客户端自带的“覆写（Merge / Script）”功能而非直接编辑远端订阅文件；需要接管终端或游戏流量时，在 Windows 安装 Service Mode（服务模式）后再启用 TUN。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>Clash Verge Rev 将图形界面层（Tauri）与底层代理内核（Mihomo）分离运行。你在界面中切换的“系统代理”本质上是修改操作系统的代理设置，将 HTTP/HTTPS 流量导向本地 <code class="inline-code">mixed-port</code>（常见默认值为 7897 或 7890）；而开启“TUN 模式”则会通过虚拟网卡（Windows 下依赖 Wintun 与系统服务）在更底层接管本机大部分应用流量。</p>
+<p>很多新手习惯直接手动修改下载下来的订阅 YAML 文件，但只要下次点击“更新订阅”，远端文件就会覆盖掉全部本地改动。Clash Verge Rev 提供的全局/单配置覆写（Merge YAML 或 JavaScript 覆写脚本）会在加载配置时动态合并你的自定义项，既保留远端节点更新，又不丢失本地规则与 DNS 优化。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 确认内核版本与基础端口设置</h3>
+                <p style="margin:0;">打开 Clash Verge Rev 的“设置（Settings）”，查看当前内置的 Mihomo 内核版本，记录“混合端口（Mixed Port）”数值（默认多为 7897），避免与本机其他代理软件冲突。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 导入 Clash / Mihomo YAML 订阅配置</h3>
+                <p style="margin:0;">进入“订阅（Profiles）”页面，粘贴服务提供方提供的 Clash / Mihomo 专用订阅地址并点击导入。若导入失败，先暂时关闭旧的系统代理避免“代理套代理”环路。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 使用 Merge 覆写保留本地自定义配置</h3>
+                <p style="margin:0;">右键目标订阅或打开“全局扩展覆写配置（Merge）”，仅写入需要覆盖的片段（例如自定义 <code class="inline-code">dns.fake-ip-filter</code> 或追加直连规则），保存后重新加载配置。</p>
+                <pre class="code-block"><code># 示例：Clash Verge Rev Merge 覆写片段（仅追加必要字段）
+dns:
+  fake-ip-filter:
+    - &quot;*.lan&quot;
+    - &quot;*.local&quot;
+    - &quot;time.windows.com&quot;
+    - &quot;time.apple.com&quot;</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 按需开启系统代理或 TUN 服务模式</h3>
+                <p style="margin:0;">日常浏览器访问仅需开启“系统代理”；若需要让 Git、PowerShell、WSL 或不遵循系统代理的软件走分流，先在设置中安装并激活 Service Mode（服务模式），再开启 TUN 开关。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">5. 核对策略组模式与实时连接日志</h3>
+                <p style="margin:0;">在“代理（Proxies）”页确认顶部运行模式为“规则（Rule）”，检查主力策略组未误选 <code class="inline-code">REJECT</code>，并通过“连接（Connections）”和“日志（Logs）”页观察实际命中规则。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>将通用 Base64 订阅或 sing-box JSON 链接直接导入 Clash Verge Rev，导致解析报错。</li>
+<li>直接修改远端 Profile 文件内容，订阅刷新后本地规则全部丢失。</li>
+<li>在 Windows 未安装 Service Mode 且未以管理员身份运行时直接点 TUN 开关，导致开关瞬间回弹关闭。</li>
+<li>同时开启 Clash Verge Rev 的系统代理与浏览器 SwitchyOmega 固定旧端口规则，造成所有网页无法打开。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：导入订阅提示 Invalid YAML 或节点数为 0</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>核对订阅格式是否为 Clash/Mihomo YAML；若手动导入本地文件，先用本工具箱 YAML 检查器定位语法错误。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：退出客户端后 Windows 浏览器无法打开任何网页</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>打开 Windows 设置 → 网络和 Internet → 代理，关闭残留的“使用代理服务器”开关。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：内核启动失败且日志提示 address already in use</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>检查 7897 / 7890 / 9090 端口是否被残留进程占用，在设置中更换端口或结束冲突进程后重启。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/clients">查看客户端配置资料库 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/validator">打开 YAML 配置检查器 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/troubleshoot">进入交互式故障排查向导 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">Clash Verge Rev 的默认端口是 7890 还是 7897？</h3>
+                <p style="margin:0;">较新的 Clash Verge Rev 默认混合端口通常为 7897，部分旧配置或手动模板使用 7890。实际请以客户端“设置 → 端口设置”中显示的数值为准。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">开启 TUN 模式后还需要同时开启系统代理吗？</h3>
+                <p style="margin:0;">大多数桌面场景下开启 TUN 后即可接管系统流量，不必同时开启系统代理；但在少数局域网或特定应用环境下，可根据实际连通情况择一启用，避免路由与代理叠加干扰。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../tun-mode-vs-system-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">系统代理与 TUN 模式区别及 TUN 无法连接排障指南</div>
+                </a>
+              
+
+                <a class="doc-card" href="../windows-macos-linux-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">客户端知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Windows / macOS 代理设置与 Linux 网络诊断命令全参考</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

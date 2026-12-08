@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>代理端口是什么？Windows / macOS / Linux 端口占用排查指南 | Network Connection Toolkit</title>
+    <meta name="description" content="解释代理本地监听端口（mixed-port、socks-port、external-controller）的作用，提供 Windows、macOS、Linux 三平台端口占用排查命令与冲突解决方法。" />
+    <meta name="keywords" content="代理端口是什么, 代理端口被占用, mixed-port 冲突" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-port-occupied-and-conflict-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="代理端口是什么？Windows / macOS / Linux 端口占用排查指南" />
+    <meta property="og:description" content="解释代理本地监听端口（mixed-port、socks-port、external-controller）的作用，提供 Windows、macOS、Linux 三平台端口占用排查命令与冲突解决方法。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-port-occupied-and-conflict-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="代理端口是什么？Windows / macOS / Linux 端口占用排查指南" />
+    <meta name="twitter:description" content="解释代理本地监听端口（mixed-port、socks-port、external-controller）的作用，提供 Windows、macOS、Linux 三平台端口占用排查命令与冲突解决方法。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"代理端口是什么？Windows / macOS / Linux 端口占用排查指南","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-port-occupied-and-conflict-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"代理端口是什么？Windows / macOS / Linux 端口占用排查指南","description":"解释代理本地监听端口（mixed-port、socks-port、external-controller）的作用，提供 Windows、macOS、Linux 三平台端口占用排查命令与冲突解决方法。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-port-occupied-and-conflict-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么推荐使用 mixed-port 而不是分别设置 port 和 socks-port？","acceptedAnswer":{"@type":"Answer","text":"`mixed-port` 可以在单个端口上自动识别 HTTP 与 SOCKS5 协议，减少端口占用数量，也降低客户端与浏览器配置端口填错的概率。"}},{"@type":"Question","name":"Windows 下查到 PID 后如何知道是哪个程序占用了端口？","acceptedAnswer":{"@type":"Answer","text":"可打开任务管理器 → “详细信息”选项卡按 PID 排序查找，或在命令行运行 `tasklist /FI \"PID eq <进程号>\"` 查看程序名称。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>网络故障排查</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">网络故障排查</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>代理端口是什么？Windows / macOS / Linux 端口占用排查指南</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>配置文件中的 mixed-port、port、socks-port 和 9090 分别是什么？提示端口被占用（address already in use）时各系统如何排查？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>代理端口是代理客户端在你的本机（通常是 <code class="inline-code">127.0.0.1</code>）打开的本地监听入口，用来接收浏览器或其他软件发来的请求。Clash / Mihomo 常见端口包括混合代理端口 <code class="inline-code">mixed-port</code>（如 7890 或 7897）与控制面板 API 端口 <code class="inline-code">external-controller</code>（如 9090）。当旧核心残留进程或其他软件已占用同一端口时，新启动的核心会报错退出，可通过分平台命令定位占用进程或更换端口号解决。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>在 TCP/IP 协议中，同一台机器的同一 IP 地址与同一协议（如 TCP）上，任意时刻只能有一个进程绑定某个特定端口号（范围 <code class="inline-code">1-65535</code>）。代理客户端启动时向操作系统申请绑定 <code class="inline-code">mixed-port</code>（同时处理 HTTP 和 SOCKS5 协议）与 <code class="inline-code">external-controller</code>（供图形界面或 Web 面板查询状态）。</p>
+<p>如果前一次客户端异常崩溃留下僵尸内核进程，或者电脑上同时安装了两款默认都使用 <code class="inline-code">7890</code> 端口的工具，操作系统就会拒绝第二次绑定并返回 <code class="inline-code">bind: address already in use</code>（Windows 常见为“通常每个套接字地址只允许使用一次”）。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 确认配置文件与客户端设置中使用的实际端口号</h3>
+                <p style="margin:0;">查看客户端设置页或 YAML 顶层的 <code class="inline-code">mixed-port</code>、<code class="inline-code">port</code>、<code class="inline-code">socks-port</code> 与 <code class="inline-code">external-controller</code> 数值，确认端口在 <code class="inline-code">1024-65535</code> 的常用非特权范围内。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 使用对应操作系统的原生命令检查端口监听状态</h3>
+                <p style="margin:0;">按你当前的操作系统选择对应命令（不要把 Windows 的 <code class="inline-code">findstr</code> 用在 macOS/Linux 上）。</p>
+                <pre class="code-block"><code># Windows CMD / PowerShell
+netstat -ano | findstr :7890
+
+# macOS Terminal
+lsof -nP -iTCP:7890 -sTCP:LISTEN
+
+# Linux Shell（使用 ss 原生过滤）
+ss -ltnp &#39;sport = :7890&#39;</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 核对占用进程并决定终止残留进程或更换端口</h3>
+                <p style="margin:0;">若占用进程是已关闭客户端残留的旧内核，结束该进程后重启客户端；若占用端口的是其他正常业务软件，则在代理客户端设置中更换为未占用的端口（如 7897 或 17890）。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 同步更新浏览器扩展或终端代理变量中的端口号</h3>
+                <p style="margin:0;">更换监听端口后，确保系统代理、SwitchyOmega 扩展及终端 <code class="inline-code">HTTPS_PROXY</code> 均同步指向新端口。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在 YAML 中把端口号误写成超过 65535 的数字或带引号的字符串导致解析异常。</li>
+<li>只改了客户端监听端口，忘记同步更新浏览器代理插件里的旧端口，导致浏览器提示拒绝连接。</li>
+<li>将 <code class="inline-code">external-controller</code> 设为 <code class="inline-code">0.0.0.0:9090</code> 却没有设置 <code class="inline-code">secret</code>，导致同局域网设备可直接访问控制 API。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：启动核心报错 bind: address already in use</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>用上述分平台命令查出占用进程 PID，结束残留内核进程或在客户端中更换 <code class="inline-code">mixed-port</code> / <code class="inline-code">external-controller</code> 端口。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：Linux 执行 <code class="inline-code">ss -ltnp &#39;sport = :7890&#39;</code> 没有输出</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>无输出可能表示核心未成功启动监听，也可能是客户端实际监听的是 7897 等其他端口，请先核对客户端设置中的端口号。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/troubleshoot">核心启动失败 → 端口占用排查 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/validator">YAML 端口范围与安全基线检查 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么推荐使用 mixed-port 而不是分别设置 port 和 socks-port？</h3>
+                <p style="margin:0;"><code class="inline-code">mixed-port</code> 可以在单个端口上自动识别 HTTP 与 SOCKS5 协议，减少端口占用数量，也降低客户端与浏览器配置端口填错的概率。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">Windows 下查到 PID 后如何知道是哪个程序占用了端口？</h3>
+                <p style="margin:0;">可打开任务管理器 → “详细信息”选项卡按 PID 排序查找，或在命令行运行 <code class="inline-code">tasklist /FI &quot;PID eq &lt;进程号&gt;&quot;</code> 查看程序名称。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../proxy-connection-timeout-troubleshooting/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理连接失败与 Clash 节点无法连接超时原因深度排查</div>
+                </a>
+              
+
+                <a class="doc-card" href="../windows-macos-linux-proxy-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">客户端知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Windows / macOS 代理设置与 Linux 网络诊断命令全参考</div>
+                </a>
+              
+
+                <a class="doc-card" href="../clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

@@ -1,12 +1,13 @@
 {
   "name": "network-connection-toolkit",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "Local-first network diagnostics toolkit: Clash/Mihomo YAML validator, interactive proxy troubleshooting wizard, and client configuration reference.",
+  "description": "Local-first network diagnostics toolkit: Clash/Mihomo YAML validator, interactive proxy troubleshooting wizard, client reference, and static SEO technical guides.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "seo:generate": "node scripts/generate-seo.mjs",
+    "build": "npm run seo:generate && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src"

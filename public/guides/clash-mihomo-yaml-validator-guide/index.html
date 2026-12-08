@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clash / Mihomo YAML 配置检查与常见语法错误排障指南 | Network Connection Toolkit</title>
+    <meta name="description" content="系统讲解 Clash 与 Mihomo YAML 配置文件的语法校验方法、常见缩进与引用错误定位、内核兼容性边界及浏览器本地离线检查流程。" />
+    <meta name="keywords" content="Clash 配置检查, Clash YAML 配置验证, Mihomo 配置检查, Mihomo YAML 语法错误, Clash 配置文件检测" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-mihomo-yaml-validator-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Clash / Mihomo YAML 配置检查与常见语法错误排障指南" />
+    <meta property="og:description" content="系统讲解 Clash 与 Mihomo YAML 配置文件的语法校验方法、常见缩进与引用错误定位、内核兼容性边界及浏览器本地离线检查流程。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-mihomo-yaml-validator-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Clash / Mihomo YAML 配置检查与常见语法错误排障指南" />
+    <meta name="twitter:description" content="系统讲解 Clash 与 Mihomo YAML 配置文件的语法校验方法、常见缩进与引用错误定位、内核兼容性边界及浏览器本地离线检查流程。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"Clash / Mihomo YAML 配置检查与常见语法错误排障指南","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-mihomo-yaml-validator-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Clash / Mihomo YAML 配置检查与常见语法错误排障指南","description":"系统讲解 Clash 与 Mihomo YAML 配置文件的语法校验方法、常见缩进与引用错误定位、内核兼容性边界及浏览器本地离线检查流程。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-mihomo-yaml-validator-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"在线 YAML 配置检查会上传我的配置文件或节点密码吗？","acceptedAnswer":{"@type":"Answer","text":"不会。Network Connection Toolkit 的 YAML 检查器全部运行在浏览器本地内存中，不连接后端接口，不保存订阅链接与密码，刷新页面即自动清空。"}},{"@type":"Question","name":"检查器提示通过后，为什么某些旧客户端还是无法导入？","acceptedAnswer":{"@type":"Answer","text":"语法检查通过不等于配置一定兼容所有客户端内核。例如旧版原版 Clash 不支持 Mihomo 引入的新协议与部分 DNS/TUN 扩展字段，导入前请确认客户端内核版本。"}},{"@type":"Question","name":"sing-box 的配置文件可以用 Clash YAML 检查器验证吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。sing-box 使用严格的 JSON 规范，请使用官方命令行 `sing-box check -c config.json` 执行本地校验。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>Clash / Mihomo 配置</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">Clash / Mihomo 配置</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>Clash / Mihomo YAML 配置检查与常见语法错误排障指南</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>导入 Clash 或 Mihomo YAML 配置文件时频繁报语法错误、解析失败或核心无法启动，如何在不上传配置的前提下快速定位问题？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>Clash 与 Mihomo 配置文件严格遵循 YAML 缩进与键值映射规范。最常见的报错原因包括：使用了 Tab 制表符缩进、冒号后缺少半角空格、节点名称重复、策略组引用了未定义的节点名、或将 sing-box JSON / Base64 订阅误导入 YAML 客户端。建议先在浏览器本地使用 YAML 配置检查器完成语法与结构校验，再结合客户端运行日志核对内核字段兼容性。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>YAML（YAML Ain’t Markup Language）依靠严格的半角空格缩进来表达层级结构，而不是像 JSON 那样依赖花括号。在 Clash / Mihomo 内核加载 <code class="inline-code">config.yaml</code> 时，解析器会先将文本反序列化为内存对象，再依次初始化端口（<code class="inline-code">mixed-port</code>）、DNS 模块（<code class="inline-code">dns</code>）、TUN 模块（<code class="inline-code">tun</code>）、出站节点（<code class="inline-code">proxies</code>）、策略组（<code class="inline-code">proxy-groups</code>）与分流规则（<code class="inline-code">rules</code>）。</p>
+<p>因此，配置故障通常分为两个阶段：第一阶段是“YAML 词法/语法错误”，例如混用 Tab、引号未闭合、冒号后缺空格，这会直接导致整个文件无法解析；第二阶段是“逻辑与内核 Schema 错误”，例如 YAML 语法完全合法，但 <code class="inline-code">proxy-groups</code> 中引用了一个拼写错误的节点名，或者在旧版 Clash 内核中使用了 Mihomo 专属的 <code class="inline-code">vless</code> / <code class="inline-code">hysteria2</code> / <code class="inline-code">reality-opts</code> 字段。</p>
+<p>特别需要注意的是：语法检查通过只代表文本符合 YAML 规范与常见结构约定，并不等同于一定兼容你当前安装的客户端内核版本。不同内核分支（原版 Clash、Mihomo、Stash）对新协议与实验性字段的支持范围并不完全一致。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 脱敏准备配置文件</h3>
+                <p style="margin:0;">在排查或求助前，先复制一份配置文件副本，将真实节点域名、密码、UUID 或订阅 Token 替换为占位符（如 <code class="inline-code">example.invalid</code>）。使用本工具箱的本地检查器时，所有解析均在浏览器内存中完成，不发生任何网络上传。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 打开本地 YAML 配置检查器执行语法校验</h3>
+                <p style="margin:0;">进入本工具箱的 YAML 配置检查页，粘贴配置内容。检查器会首先扫描 Tab 制表符并调用 <code class="inline-code">js-yaml</code> 解析器输出精确的错误行号与列号。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 核对核心顶层字段与端口范围</h3>
+                <p style="margin:0;">确认 <code class="inline-code">mixed-port</code>、<code class="inline-code">port</code>、<code class="inline-code">socks-port</code> 均为 <code class="inline-code">1-65535</code> 的整数，检查 <code class="inline-code">mode</code> 是否为 <code class="inline-code">rule</code> / <code class="inline-code">global</code> / <code class="inline-code">direct</code>，并排查 <code class="inline-code">external-controller</code> 是否误绑定 <code class="inline-code">0.0.0.0</code> 且未设 <code class="inline-code">secret</code>。</p>
+                <pre class="code-block"><code>mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+external-controller: 127.0.0.1:9090</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 检查节点唯一性与策略组引用闭环</h3>
+                <p style="margin:0;">确认 <code class="inline-code">proxies</code> 中所有节点的 <code class="inline-code">name</code> 全局唯一，且 <code class="inline-code">proxy-groups</code> 的 <code class="inline-code">proxies</code> 列表只引用了已定义的节点名、其他策略组名或内置策略（<code class="inline-code">DIRECT</code>、<code class="inline-code">REJECT</code>、<code class="inline-code">PASS</code>）。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">5. 验证 rules 列表格式与 MATCH 位置</h3>
+                <p style="margin:0;">逐条检查规则是否使用英文半角逗号分隔（<code class="inline-code">TYPE,PAYLOAD,TARGET</code>），确保兜底规则 <code class="inline-code">MATCH,PROXY</code> 位于 <code class="inline-code">rules</code> 列表最后一行，避免其后的规则全部失效。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在缩进中混入 Tab 键（肉眼看似对齐，但 YAML 规范明令禁止 Tab 缩进）。</li>
+<li>键值对冒号后未留半角空格，例如写成 <code class="inline-code">mode:rule</code> 而非 <code class="inline-code">mode: rule</code>，或误用了中文全角冒号 <code class="inline-code">：</code>。</li>
+<li>节点名称包含特殊字符（如 <code class="inline-code">: </code>、<code class="inline-code">#</code>、<code class="inline-code">[</code>）但未用双引号包裹，导致解析器将其截断为注释或映射。</li>
+<li>把 sing-box 的 JSON 配置或通用 Base64 节点列表直接保存为 <code class="inline-code">.yaml</code> 导入 Mihomo。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：提示 bad indentation of a mapping entry 或 Tab 缩进错误</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>在编辑器开启显示不可见字符，将全部 Tab 替换为 2 个半角空格，确保同一层级键的左侧缩进列数完全一致。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：提示 Proxy group references unknown proxy</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>检查策略组中引用的节点名称是否存在前后空格、大小写或表情符号差异，或对应节点已被删除但策略组未同步更新。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：本地语法检查通过，但客户端仍提示不支持某字段或启动失败</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>核对客户端内核是否为最新 Mihomo 版本；若使用的是旧版 Clash 内核，不支持 VLESS、Hysteria2、TUIC 等新协议字段，应升级客户端内核。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/validator">打开 Clash / Mihomo YAML 配置检查器 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/troubleshoot">核心启动失败动态排查向导 →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">在线 YAML 配置检查会上传我的配置文件或节点密码吗？</h3>
+                <p style="margin:0;">不会。Network Connection Toolkit 的 YAML 检查器全部运行在浏览器本地内存中，不连接后端接口，不保存订阅链接与密码，刷新页面即自动清空。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">检查器提示通过后，为什么某些旧客户端还是无法导入？</h3>
+                <p style="margin:0;">语法检查通过不等于配置一定兼容所有客户端内核。例如旧版原版 Clash 不支持 Mihomo 引入的新协议与部分 DNS/TUN 扩展字段，导入前请确认客户端内核版本。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">sing-box 的配置文件可以用 Clash YAML 检查器验证吗？</h3>
+                <p style="margin:0;">不可以。sing-box 使用严格的 JSON 规范，请使用官方命令行 <code class="inline-code">sing-box check -c config.json</code> 执行本地校验。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../mihomo-config-structure-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</div>
+                </a>
+              
+
+                <a class="doc-card" href="../clash-verge-rev-setup-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">客户端知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash Verge Rev 配置导入、覆写规则与常见故障排查教程</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-rules-and-routing-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+
+      
+    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
+      <div class="panel-header">
+        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
+        <span class="badge badge-warn">自有品牌资料待配置</span>
+      </div>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
+        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
+      </p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
+      <div class="tag-list">
+        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
+        
+      </div>
+    </section>
+  
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>
