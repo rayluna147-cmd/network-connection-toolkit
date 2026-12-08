@@ -99,7 +99,7 @@ export function renderHomePage(container: HTMLElement): void {
     <section class="section">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <h2 class="section-title" style="margin:0;">网络技术知识与故障排查专题</h2>
-        <a class="btn btn-sm" href="./guides/index.html">查看全部 12 篇独立教程 →</a>
+        <a class="btn btn-sm" href="./guides/index.html">查看全部 14 篇独立教程 →</a>
       </div>
       <div class="grid-3">
         ${FEATURED_GUIDES.map(
@@ -125,8 +125,8 @@ npm run dev</code></pre>
           <div class="doc-card">
             <h3 style="font-size:0.98rem;margin-bottom:6px;">更新记录 (v${escapeHtml(projectMeta.version)})</h3>
             <ul style="margin:0;padding-left:18px;font-size:0.88rem;">
-              <li>V2.2：新增 12 篇独立静态 SEO 技术教程页、sitemap.xml、robots.txt 与结构化数据</li>
-              <li>V2.2：升级自有品牌服务模块，提供 5 处克制、自然的官方服务入口</li>
+              <li>V2.3：新增 1280×640 PNG 社交分享封面、FlClash 资料与 2 篇深度专题（累计 14 篇），优化自有品牌服务页</li>
+              <li>V2.2：上线独立静态 SEO 教程体系、sitemap.xml、robots.txt、404.html 与 JSON-LD 结构化数据</li>
               <li>V2.1：完善 37 条 Windows / macOS / Linux 分平台诊断命令与 NTP/TLS 区分</li>
               <li>V2.0：上线 9 类场景、19 个动态现象分支、57 个独立排查步骤</li>
             </ul>
@@ -147,9 +147,9 @@ npm run dev</code></pre>
 
     <section class="section">
       ${renderBrandEntryCard({
-        contextTitle: '品牌服务入口（自有品牌官方展示）',
+        contextTitle: '品牌服务 · 光年梯',
         contextHint:
-          '本项目支持在独立页面展示我方自有网络服务品牌的官方资料与访问入口。当前自有品牌资料待配置，未编造任何价格、套餐或测速数据。',
+          '光年梯为本项目官方展示的自有网络连接服务品牌，点击查看独立品牌介绍或直达光年梯官方网站。',
       })}
     </section>
   `;

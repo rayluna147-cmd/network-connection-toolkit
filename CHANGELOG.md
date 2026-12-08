@@ -5,6 +5,19 @@ All notable changes to `network-connection-toolkit` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/2.0.0.html).
 
+## [2.3.0] - 2026-12-08
+
+### Added
+- Original `1280×640` PNG GitHub Social Preview & Open Graph cover (`public/assets/social-preview.png`) alongside updated SVG master (`public/assets/social-preview.svg`).
+- Added FlClash to Client Knowledge Library (`src/data/clients.ts`, now 10 clients).
+- Added original Guangnianti (光年梯) cosmic light-trail SVG logo (`public/assets/guangnianti-logo.svg`), standalone brand showcase page (`public/brands/guangnianti/index.html`), and unified official CTAs (`了解光年梯` / `访问光年梯官网`) across home, brand page, guides hub, and README (zero fabricated plans/prices/node claims).
+- Added 2 new standalone static SEO technical guides (`clash-proxy-groups-guide` and `proxy-protocols-comparison-guide`), expanding `sitemap.xml` to 17 URLs.
+
+### Changed
+- Refined Brand Service page (`src/pages/brand.ts`) with dedicated FAQ/service entry and direct return links to core diagnostic tools while preserving pending empty states for unprovided fields.
+- Removed inline brand banner from individual technical guide articles so technical documentation remains clean and distraction-free.
+- Updated `README.md`, `index.html`, `docs/seo-keyword-matrix.md`, and `docs/social-preview-guide.md` for V2.3.0.
+
 ## [2.2.0] - 2026-12-08
 
 ### Added

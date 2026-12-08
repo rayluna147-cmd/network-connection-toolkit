@@ -14,11 +14,11 @@
     <meta property="og:title" content="代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战" />
     <meta property="og:description" content="系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。" />
     <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/" />
-    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战" />
     <meta name="twitter:description" content="系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。" />
-    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.svg" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png" />
     <link rel="stylesheet" href="../guides.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/"}]}</script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战","description":"系统讲解代理规则分流原理、Clash / Mihomo 常见规则类型（DOMAIN、DOMAIN-SUFFIX、IP-CIDR、GEOIP、RULE-SET、MATCH）的匹配优先级与避坑要点。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-rules-and-routing-guide/"}</script>
@@ -38,7 +38,7 @@
           <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
           <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
           <a class="nav-link active" href="../../guides/index.html">技术教程</a>
-          <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+          <a class="nav-link " href="../../brands/guangnianti/index.html">品牌服务</a>
           <a class="nav-link" href="../../index.html#/faq">FAQ</a>
         </nav>
         <div class="header-actions">
@@ -53,7 +53,7 @@
       <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
       <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
       <a class="nav-link active" href="../../guides/index.html">技术教程</a>
-      <a class="nav-link" href="../../index.html#/brand">品牌服务</a>
+      <a class="nav-link " href="../../brands/guangnianti/index.html">品牌服务</a>
       <a class="nav-link" href="../../index.html#/faq">FAQ</a>
     </nav>
   
@@ -155,6 +155,7 @@
             <div class="tag-list">
               <a class="btn btn-primary btn-sm" href="../../#/validator">使用 YAML 检查器校验 rules 与 MATCH 位置 →</a>
 <a class="btn btn-primary btn-sm" href="../../#/troubleshoot">排查连接成功但无法访问网络 →</a>
+              
             </div>
           </section>
 
@@ -218,34 +219,17 @@
           </div>
         </aside>
       </div>
-
-      
-    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
-      <div class="panel-header">
-        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
-        <span class="badge badge-warn">自有品牌资料待配置</span>
-      </div>
-      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
-        若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。
-      </p>
-      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">品牌说明：本模块用于展示本项目维护团队自有网络服务品牌的官方信息。本项目的开源诊断工具与技术文档始终免费开放、纯本地运行，不强制使用任何商业服务。</p>
-      <div class="tag-list">
-        <a class="btn btn-sm" href="../../index.html#/brand">查看品牌服务详情</a>
-        
-      </div>
-    </section>
-  
     </main>
     
     <footer class="site-footer">
       <div class="footer-inner">
-        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div><strong>Network Connection Toolkit</strong> · v2.3.0 · 纯本地运行，不上传配置文件</div>
         <div class="footer-links">
           <a href="../../index.html#/validator">YAML 检查</a>
           <a href="../../index.html#/troubleshoot">故障排查</a>
           <a href="../../index.html#/clients">客户端资料</a>
           <a href="../../guides/index.html">技术教程</a>
-          <a href="../../index.html#/brand">品牌服务</a>
+          <a href="../../brands/guangnianti/index.html">品牌服务（光年梯）</a>
           <a href="../../index.html#/faq">FAQ 与反馈</a>
           <a href="../../index.html#/privacy">隐私说明</a>
           <a href="../../index.html#/disclaimer">免责声明</a>

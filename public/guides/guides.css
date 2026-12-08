@@ -105,6 +105,11 @@ code, pre { font-family: var(--font-mono); }
 .footer-inner { max-width: var(--container-max); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
 .footer-links a { color: var(--text-secondary); }
+.brand-stellar-hero { position: relative; overflow: hidden; border-radius: 10px; padding: 28px; border: 1px solid #2b3b55; background: radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.18), transparent 44%), radial-gradient(circle at 14% 88%, rgba(167, 139, 250, 0.14), transparent 46%), linear-gradient(135deg, #0b1120 0%, #111b2e 55%, #0d1526 100%); color: #e6edf3; margin-bottom: 20px; }
+.brand-stellar-orbit { position: absolute; right: -70px; top: -50px; width: 300px; height: 150px; border-radius: 50%; border: 1px solid rgba(125, 211, 252, 0.22); transform: rotate(-22deg); pointer-events: none; }
+.brand-stellar-card { border-radius: var(--radius-md); padding: 20px; border: 1px solid #2b3b55; background: radial-gradient(circle at 92% 15%, rgba(56, 189, 248, 0.13), transparent 42%), linear-gradient(135deg, #0d1424 0%, #131e33 100%); color: #e6edf3; }
+.btn-stellar { background: #38bdf8; border-color: #38bdf8; color: #082f49; font-weight: 600; }
+.btn-stellar:hover { background: #7dd3fc; border-color: #7dd3fc; color: #082f49; }
 @media (max-width: 960px) {
   .nav-links { display: none; }
   .btn.mobile-menu-btn { display: inline-flex; }

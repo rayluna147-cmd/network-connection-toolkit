@@ -13,6 +13,12 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://rayluna147-cmd.github.io/network-connection-toolkit/brands/guangnianti/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-mihomo-yaml-validator-guide/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -80,6 +86,18 @@
   </url>
   <url>
     <loc>https://rayluna147-cmd.github.io/network-connection-toolkit/guides/privacy-and-local-security-guide/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-proxy-groups-guide/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-protocols-comparison-guide/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

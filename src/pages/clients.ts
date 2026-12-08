@@ -118,9 +118,9 @@ export function renderClientsPage(container: HTMLElement): void {
       </div>
       <section class="section">
         ${renderBrandEntryCard({
-          contextTitle: '客户端配套官方服务说明',
+          contextTitle: '官方配套服务 · 光年梯',
           contextHint:
-            '了解我方自有品牌官方网络服务及其客户端支持清单（当前资料待配置，仅展示真实官方信息）。',
+            '查看本项目官方自有品牌「光年梯」介绍、客户端配合说明与官网入口。',
           compact: true,
         })}
       </section>

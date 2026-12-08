@@ -3,13 +3,14 @@ import path from 'node:path';
 import { guidesPart1 } from './guides-data/part1.mjs';
 import { guidesPart2 } from './guides-data/part2.mjs';
 import { guidesPart3 } from './guides-data/part3.mjs';
+import { guidesPart4 } from './guides-data/part4.mjs';
 
 const SITE_ORIGIN = 'https://rayluna147-cmd.github.io/network-connection-toolkit';
 const REPO_URL = 'https://github.com/rayluna147-cmd/network-connection-toolkit';
-const OG_IMAGE = `${SITE_ORIGIN}/assets/social-preview.svg`;
+const OG_IMAGE = `${SITE_ORIGIN}/assets/social-preview.png`;
 const TODAY = '2026-12-08';
 
-const allGuides = [...guidesPart1, ...guidesPart2, ...guidesPart3];
+const allGuides = [...guidesPart1, ...guidesPart2, ...guidesPart3, ...guidesPart4];
 const guideMap = new Map(allGuides.map((g) => [g.slug, g]));
 
 function escapeHtml(str) {
@@ -22,7 +23,9 @@ function escapeHtml(str) {
 }
 
 function renderInlineCode(text) {
-  return escapeHtml(text).replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
 // Read primaryBrand state directly from src/data/brand.ts (Node 24 supports TS natively)
@@ -49,7 +52,7 @@ function renderHeader(rootRel, activeNav) {
           <a class="nav-link" href="${rootRel}index.html#/troubleshoot">故障排查</a>
           <a class="nav-link" href="${rootRel}index.html#/clients">客户端资料</a>
           <a class="nav-link ${activeNav === 'guides' ? 'active' : ''}" href="${rootRel}guides/index.html">技术教程</a>
-          <a class="nav-link" href="${rootRel}index.html#/brand">品牌服务</a>
+          <a class="nav-link ${activeNav === 'brand' ? 'active' : ''}" href="${rootRel}brands/guangnianti/index.html">品牌服务</a>
           <a class="nav-link" href="${rootRel}index.html#/faq">FAQ</a>
         </nav>
         <div class="header-actions">
@@ -64,7 +67,7 @@ function renderHeader(rootRel, activeNav) {
       <a class="nav-link" href="${rootRel}index.html#/troubleshoot">故障排查</a>
       <a class="nav-link" href="${rootRel}index.html#/clients">客户端资料</a>
       <a class="nav-link ${activeNav === 'guides' ? 'active' : ''}" href="${rootRel}guides/index.html">技术教程</a>
-      <a class="nav-link" href="${rootRel}index.html#/brand">品牌服务</a>
+      <a class="nav-link ${activeNav === 'brand' ? 'active' : ''}" href="${rootRel}brands/guangnianti/index.html">品牌服务</a>
       <a class="nav-link" href="${rootRel}index.html#/faq">FAQ</a>
     </nav>
   `;
@@ -74,13 +77,13 @@ function renderFooter(rootRel) {
   return `
     <footer class="site-footer">
       <div class="footer-inner">
-        <div><strong>Network Connection Toolkit</strong> · v2.2.0 · 纯本地运行，不上传配置文件</div>
+        <div><strong>Network Connection Toolkit</strong> · v2.3.0 · 纯本地运行，不上传配置文件</div>
         <div class="footer-links">
           <a href="${rootRel}index.html#/validator">YAML 检查</a>
           <a href="${rootRel}index.html#/troubleshoot">故障排查</a>
           <a href="${rootRel}index.html#/clients">客户端资料</a>
           <a href="${rootRel}guides/index.html">技术教程</a>
-          <a href="${rootRel}index.html#/brand">品牌服务</a>
+          <a href="${rootRel}brands/guangnianti/index.html">品牌服务（光年梯）</a>
           <a href="${rootRel}index.html#/faq">FAQ 与反馈</a>
           <a href="${rootRel}index.html#/privacy">隐私说明</a>
           <a href="${rootRel}index.html#/disclaimer">免责声明</a>
@@ -93,26 +96,28 @@ function renderFooter(rootRel) {
 
 function renderBrandBox(rootRel, brandInfo) {
   const { brand, configured, officialValid } = brandInfo;
-  const ctaLabel = (brand.ctaLabel || '').trim() || '访问官方网站';
+  const learnMoreLabel = (brand.learnMoreLabel || '').trim() || '了解光年梯';
+  const ctaLabel = (brand.ctaLabel || '').trim() || '访问光年梯官网';
+  const brandHref = brand.slug ? `${rootRel}brands/${brand.slug}/index.html` : `${rootRel}index.html#/brand`;
   return `
-    <section class="panel" style="margin-top:24px;" aria-label="自有品牌服务入口">
-      <div class="panel-header">
-        <h2 class="panel-title">品牌服务入口（自有品牌官方展示）</h2>
-        <span class="badge ${configured ? 'badge-accent' : 'badge-warn'}">${configured ? escapeHtml(brand.brandName) : '自有品牌资料待配置'}</span>
+    <section class="brand-stellar-card" style="margin-top:24px;" aria-label="光年梯品牌服务入口">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${rootRel}assets/guangnianti-logo.svg" alt="${escapeHtml(brand.brandName)} Logo" width="42" height="42" style="border-radius:10px;border:1px solid rgba(125,211,252,0.35);" />
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.74rem;color:#7dd3fc;">${escapeHtml(brand.brandSubline || 'OFFICIAL BRAND')}</div>
+            <h2 class="panel-title" style="color:#f8fafc;margin-top:2px;">品牌服务 · ${escapeHtml(brand.brandName || '光年梯')}</h2>
+          </div>
+        </div>
+        <span class="badge badge-accent">官方自有品牌</span>
       </div>
-      <p style="margin:0 0 8px;font-size:0.9rem;color:var(--text-secondary);">
-        ${
-          configured
-            ? `${escapeHtml(brand.brandName)}：${escapeHtml(brand.description)}`
-            : '若排查确认问题源自原有节点线路或订阅服务本身，可前往品牌服务页查看我方自有网络服务品牌的官方信息（当前待配置，不编造价格、套餐或测速）。'
-        }
-      </p>
-      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted);">${escapeHtml(brand.brandDisclosure)}</p>
+      <p style="margin:0 0 8px;font-size:0.9rem;color:#cbd5e1;">${escapeHtml(brand.description)}</p>
+      <p style="margin:0 0 12px;font-size:0.81rem;color:#94a3b8;">${escapeHtml(brand.brandDisclosure)}</p>
       <div class="tag-list">
-        <a class="btn btn-sm" href="${rootRel}index.html#/brand">查看品牌服务详情</a>
+        <a class="btn btn-sm" href="${brandHref}">${escapeHtml(learnMoreLabel)}</a>
         ${
           configured && officialValid
-            ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
+            ? `<a class="btn btn-sm btn-stellar" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
             : ''
         }
       </div>
@@ -257,6 +262,11 @@ code, pre { font-family: var(--font-mono); }
 .footer-inner { max-width: var(--container-max); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
 .footer-links a { color: var(--text-secondary); }
+.brand-stellar-hero { position: relative; overflow: hidden; border-radius: 10px; padding: 28px; border: 1px solid #2b3b55; background: radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.18), transparent 44%), radial-gradient(circle at 14% 88%, rgba(167, 139, 250, 0.14), transparent 46%), linear-gradient(135deg, #0b1120 0%, #111b2e 55%, #0d1526 100%); color: #e6edf3; margin-bottom: 20px; }
+.brand-stellar-orbit { position: absolute; right: -70px; top: -50px; width: 300px; height: 150px; border-radius: 50%; border: 1px solid rgba(125, 211, 252, 0.22); transform: rotate(-22deg); pointer-events: none; }
+.brand-stellar-card { border-radius: var(--radius-md); padding: 20px; border: 1px solid #2b3b55; background: radial-gradient(circle at 92% 15%, rgba(56, 189, 248, 0.13), transparent 42%), linear-gradient(135deg, #0d1424 0%, #131e33 100%); color: #e6edf3; }
+.btn-stellar { background: #38bdf8; border-color: #38bdf8; color: #082f49; font-weight: 600; }
+.btn-stellar:hover { background: #7dd3fc; border-color: #7dd3fc; color: #082f49; }
 @media (max-width: 960px) {
   .nav-links { display: none; }
   .btn.mobile-menu-btn { display: inline-flex; }
@@ -274,7 +284,13 @@ code, pre { font-family: var(--font-mono); }
 }
 `;
 
-function renderGuidePage(guide, brandInfo) {
+const BRAND_CONTEXT_SLUGS = new Set([
+  'clash-verge-rev-setup-guide',
+  'ios-android-proxy-clients-guide',
+  'proxy-protocols-comparison-guide',
+]);
+
+function renderGuidePage(guide) {
   const canonical = `${SITE_ORIGIN}/guides/${guide.slug}/`;
   const rootRel = '../../';
 
@@ -416,6 +432,11 @@ function renderGuidePage(guide, brandInfo) {
               ${guide.relatedTools
                 .map((t) => `<a class="btn btn-primary btn-sm" href="${t.href}">${escapeHtml(t.label)} →</a>`)
                 .join('\n')}
+              ${
+                BRAND_CONTEXT_SLUGS.has(guide.slug)
+                  ? `<a class="btn btn-sm" href="${rootRel}brands/guangnianti/index.html">了解光年梯（官方配套品牌） →</a>`
+                  : ''
+              }
             </div>
           </section>
 
@@ -469,8 +490,6 @@ function renderGuidePage(guide, brandInfo) {
           </div>
         </aside>
       </div>
-
-      ${renderBrandBox(rootRel, brandInfo)}
     </main>
     ${renderFooter(rootRel)}
     ${THEME_SCRIPT}
@@ -616,10 +635,225 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
 `;
 }
 
+function renderGuangniantiBrandPage(brandInfo) {
+  const { brand, officialValid } = brandInfo;
+  const canonical = `${SITE_ORIGIN}/brands/guangnianti/`;
+  const rootRel = '../../';
+  const officialUrl = brand.officialUrl;
+  const registerUrl = brand.registerUrl || officialUrl;
+  const ctaLabel = brand.ctaLabel || '访问光年梯官网';
+
+  const faqs = [
+    {
+      q: '光年梯与 Network Connection Toolkit 是什么关系？',
+      a: '光年梯是本项目维护团队官方展示的自有网络连接服务品牌。本项目的 YAML 配置检查器、跨平台故障排查向导与 14 篇技术教程始终免费开放，与是否使用光年梯服务相互独立。',
+    },
+    {
+      q: '在哪里查看光年梯最新的套餐价格、流量与节点信息？',
+      a: '为确保信息准确不滞后，本页面不虚构或缓存未核实的套餐价格与节点测速，请直接点击“访问光年梯官网”查看官方实时公示信息。',
+    },
+    {
+      q: '获取光年梯订阅后，如何配合本工具箱排查客户端配置问题？',
+      a: '导入 Clash / Mihomo YAML 订阅时如遇语法报错，可使用本工具箱的本地 YAML 检查器（纯浏览器本地运行、不上传配置）；如遇 DNS、TUN 或端口冲突，可按动态分支故障排查向导逐步定位。',
+    },
+  ];
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE_ORIGIN}/` },
+      { '@type': 'ListItem', position: 2, name: '品牌服务 · 光年梯', item: canonical },
+    ],
+  };
+
+  const webPageLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: '光年梯官方品牌介绍与服务入口 | Network Connection Toolkit',
+    description: brand.description,
+    url: canonical,
+    inLanguage: 'zh-CN',
+    dateModified: TODAY,
+  };
+
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+
+  return `<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>光年梯官方品牌介绍与服务入口 | Network Connection Toolkit</title>
+    <meta name="description" content="光年梯官方品牌独立展示页：提供光年梯品牌介绍、星际光轨视觉识别、官方网站与注册入口、客户端配合使用说明与常见问题。" />
+    <link rel="canonical" href="${canonical}" />
+    <link rel="icon" type="image/svg+xml" href="${rootRel}favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="光年梯官方品牌介绍与服务入口 | Network Connection Toolkit" />
+    <meta property="og:description" content="光年梯官方品牌独立介绍页，提供官网访问与注册入口及配套客户端诊断指南。" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="光年梯官方品牌介绍与服务入口 | Network Connection Toolkit" />
+    <meta name="twitter:description" content="光年梯官方品牌介绍、官网入口及客户端使用指南。" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />
+    <link rel="stylesheet" href="${rootRel}guides/guides.css" />
+    <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>
+    <script type="application/ld+json">${JSON.stringify(webPageLd)}</script>
+    <script type="application/ld+json">${JSON.stringify(faqLd)}</script>
+  </head>
+  <body>
+    ${renderHeader(rootRel, 'brand')}
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="${rootRel}index.html">首页</a>
+        <span>/</span>
+        <span>品牌服务</span>
+        <span>/</span>
+        <span>光年梯</span>
+      </nav>
+
+      <!-- 1 & 2. 品牌介绍、星际光轨视觉及原创 Logo -->
+      <section class="brand-stellar-hero">
+        <div class="brand-stellar-orbit" aria-hidden="true"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:1;">
+          <div style="display:flex;align-items:center;gap:16px;min-width:0;">
+            <img src="${rootRel}assets/guangnianti-logo.svg" alt="光年梯星际光轨原创 Logo" width="68" height="68" style="border-radius:16px;border:1px solid rgba(125,211,252,0.35);flex-shrink:0;" />
+            <div>
+              <div style="font-family:var(--font-mono);font-size:0.76rem;color:#7dd3fc;letter-spacing:0.06em;margin-bottom:4px;">${escapeHtml(brand.brandSubline)}</div>
+              <h1 style="margin:0;font-size:1.75rem;color:#f8fafc;">光年梯</h1>
+              <div class="tag-list" style="margin-top:8px;">
+                <span class="badge badge-accent">官方自有品牌</span>
+                <span class="badge">核对日期：${TODAY}</span>
+              </div>
+            </div>
+          </div>
+          <div class="tag-list">
+            ${
+              officialValid
+                ? `<a class="btn btn-stellar" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
+                : ''
+            }
+            ${
+              officialValid
+                ? `<a class="btn" href="${escapeHtml(registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册入口 ↗</a>`
+                : ''
+            }
+          </div>
+        </div>
+        <p style="position:relative;z-index:1;margin:16px 0 0;color:#cbd5e1;font-size:0.95rem;max-width:780px;">
+          ${escapeHtml(brand.description)}
+        </p>
+      </section>
+
+      <!-- 3. 品牌服务概况 + 8 & 9. 官方网站与注册入口 -->
+      <div class="grid-2" style="margin-bottom:20px;">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">品牌服务概况</h2>
+            <span class="badge">官方入口</span>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
+            ${escapeHtml(brand.brandDisclosure)}
+          </p>
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
+            <a class="btn btn-sm" href="${escapeHtml(registerUrl)}" target="_blank" rel="noopener noreferrer">前往官方注册 ↗</a>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">客户端使用说明</h2>
+            <span class="badge">配套诊断工具</span>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
+            在光年梯官网获取对应客户端的订阅链接后，可结合本工具箱的客户端配置资料库完成导入；若出现 YAML 语法报错、DNS 解析异常或 TUN 模式冲突，可随时使用免费的本地诊断工具排查。
+          </p>
+          <div class="tag-list">
+            <a class="btn btn-sm" href="${rootRel}index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" href="${rootRel}index.html#/troubleshoot">网络故障排查</a>
+            <a class="btn btn-sm" href="${rootRel}index.html#/clients">客户端资料库</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4, 5, 6, 7. 套餐扩展区、节点线路扩展区、客户端指引、FAQ -->
+      <article class="doc-surface">
+        <section id="plans">
+          <h2 style="margin-top:0;">套餐资料展示区域</h2>
+          <div class="doc-card">
+            <p style="margin:0 0 10px;">
+              <strong>待官方补充实时套餐资料：</strong>本页面坚持真实透明原则，不虚构任何套餐名称、价格或流量额度。请点击下方官方入口前往光年梯官网查看最新套餐方案。
+            </p>
+            <a class="btn btn-sm btn-primary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>
+          </div>
+        </section>
+
+        <section id="nodes">
+          <h2>节点及线路资料区域</h2>
+          <div class="doc-card">
+            <p style="margin:0;">
+              <strong>待官方补充节点与线路说明：</strong>节点地区分布、支持协议及实时可用状态请以光年梯官网用户中心实时公示为准；本页面不虚构测速数据或在线率承诺。
+            </p>
+          </div>
+        </section>
+
+        <section id="client-guides">
+          <h2>配套客户端与排障教程</h2>
+          <div class="grid-3">
+            <a class="doc-card" href="${rootRel}guides/clash-verge-rev-setup-guide/index.html" style="display:block;text-decoration:none;">
+              <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">桌面端教程</div>
+              <div style="font-weight:600;font-size:0.9rem;color:#1f2328;">Clash Verge Rev 配置导入与覆写教程</div>
+            </a>
+            <a class="doc-card" href="${rootRel}guides/ios-android-proxy-clients-guide/index.html" style="display:block;text-decoration:none;">
+              <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">移动端教程</div>
+              <div style="font-weight:600;font-size:0.9rem;color:#1f2328;">iOS 与 Android 客户端配置与断流排查</div>
+            </a>
+            <a class="doc-card" href="${rootRel}guides/proxy-protocols-comparison-guide/index.html" style="display:block;text-decoration:none;">
+              <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">协议知识</div>
+              <div style="font-weight:600;font-size:0.9rem;color:#1f2328;">常见代理协议原理与客户端兼容性</div>
+            </a>
+          </div>
+        </section>
+
+        <section id="faq">
+          <h2>常见问题（FAQ）</h2>
+          ${faqs
+            .map(
+              (f) => `
+            <div class="doc-card">
+              <h3 style="margin-top:0;">${escapeHtml(f.q)}</h3>
+              <p style="margin:0;">${escapeHtml(f.a)}</p>
+            </div>
+          `,
+            )
+            .join('\n')}
+        </section>
+      </article>
+    </main>
+    ${renderFooter(rootRel)}
+    ${THEME_SCRIPT}
+  </body>
+</html>
+`;
+}
+
 function renderSitemapXml() {
   const urls = [
     { loc: `${SITE_ORIGIN}/`, priority: '1.0', changefreq: 'weekly' },
     { loc: `${SITE_ORIGIN}/guides/`, priority: '0.9', changefreq: 'weekly' },
+    { loc: `${SITE_ORIGIN}/brands/guangnianti/`, priority: '0.8', changefreq: 'weekly' },
     ...allGuides.map((g) => ({
       loc: `${SITE_ORIGIN}/guides/${g.slug}/`,
       priority: '0.8',
@@ -655,15 +889,19 @@ async function main() {
   for (const guide of allGuides) {
     const dir = path.join(guidesDir, guide.slug);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), renderGuidePage(guide, brandInfo), 'utf8');
+    fs.writeFileSync(path.join(dir, 'index.html'), renderGuidePage(guide), 'utf8');
   }
+
+  const brandDir = path.join(publicDir, 'brands', 'guangnianti');
+  fs.mkdirSync(brandDir, { recursive: true });
+  fs.writeFileSync(path.join(brandDir, 'index.html'), renderGuangniantiBrandPage(brandInfo), 'utf8');
 
   fs.writeFileSync(path.join(publicDir, '404.html'), render404Page(), 'utf8');
   fs.writeFileSync(path.join(publicDir, 'robots.txt'), renderRobotsTxt(), 'utf8');
   fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), renderSitemapXml(), 'utf8');
 
   console.log(
-    `[SEO] Generated ${allGuides.length} static guide pages, guides/index.html, 404.html, robots.txt, and sitemap.xml (${allGuides.length + 2} URLs).`,
+    `[SEO] Generated ${allGuides.length} static guide pages, guides/index.html, brands/guangnianti/index.html, 404.html, robots.txt, and sitemap.xml (${allGuides.length + 3} URLs).`,
   );
 }
 

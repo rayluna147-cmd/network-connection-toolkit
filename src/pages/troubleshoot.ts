@@ -91,7 +91,7 @@ export function renderTroubleshootPage(container: HTMLElement): void {
     container.innerHTML = `
       <div class="page-header">
         <div class="tag-list" style="margin-bottom:8px;">
-          <span class="badge badge-accent">动态分支诊断 V2.2</span>
+          <span class="badge badge-accent">动态分支诊断 V2.3</span>
           <span class="badge">${troubleshootScenarios.length} 类故障分类</span>
           <span class="badge">跨平台命令标注</span>
         </div>
@@ -222,9 +222,9 @@ export function renderTroubleshootPage(container: HTMLElement): void {
             </div>
             <div style="margin-bottom:14px;">
               ${renderBrandEntryCard({
-                contextTitle: '需要了解我方自有品牌官方服务？',
+                contextTitle: '需要了解官方自有品牌「光年梯」？',
                 contextHint:
-                  '若排查确认当前故障源于原有节点或订阅服务不稳定，可前往品牌服务页查看我方自有品牌官方说明（当前待配置，不编造价格或测速）。',
+                  '若排查确认当前故障源于原有节点线路或订阅服务本身，可查看光年梯官方介绍或直接访问光年梯官网。',
                 compact: true,
               })}
             </div>

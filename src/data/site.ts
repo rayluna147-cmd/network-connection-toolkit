@@ -21,7 +21,7 @@ const REPO_URL = 'https://github.com/rayluna147-cmd/network-connection-toolkit';
 export const projectMeta: ProjectMeta = {
   repoName: 'network-connection-toolkit',
   displayName: 'Network Connection Toolkit',
-  version: '2.2.0',
+  version: '2.3.0',
   tagline: '浏览器本地运行的 Clash / Mihomo YAML 配置检查、网络故障诊断与技术知识门户',
   description:
     '提供 Clash / Mihomo YAML 本地配置检查器、跨平台交互式网络故障排查向导、代理客户端资料库与网络技术专题文档。纯浏览器本地运行，不上传配置文件、不收集订阅内容。',

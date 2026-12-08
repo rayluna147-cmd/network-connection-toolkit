@@ -12,30 +12,35 @@ function renderBrandSection(brand: BrandServiceConfig): string {
   const hasRegister = hasValidUrl(brand.registerUrl);
   const hasContactUrl = hasValidUrl(brand.contactUrl);
   const hasLogo = Boolean(brand.logo.trim());
-  const ctaLabel = brand.ctaLabel.trim() || '访问官方网站';
+  const ctaLabel = brand.ctaLabel.trim() || '访问光年梯官网';
+  const learnMoreLabel = brand.learnMoreLabel.trim() || `了解${brand.brandName}`;
+  const staticBrandHref = brand.slug ? `./brands/${brand.slug}/index.html` : '';
 
   return `
     <article class="section" style="margin-top:0;">
-      <div class="hero-box" style="margin-bottom:18px;">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
-          <div style="display:flex;align-items:center;gap:14px;min-width:0;">
+      <!-- 1 & 2. 品牌视觉、原创 Logo 与官方入口 -->
+      <section class="brand-stellar-hero" style="margin-bottom:20px;">
+        <div class="brand-stellar-orbit" aria-hidden="true"></div>
+        <div class="brand-stellar-head">
+          <div class="brand-stellar-identity">
             ${
               hasLogo
-                ? `<img src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} Logo" width="48" height="48" style="border-radius:8px;border:1px solid var(--border-default);" />`
+                ? `<img class="brand-stellar-logo" src="${escapeHtml(brand.logo)}" alt="${escapeHtml(brand.brandName)} 原创星际光轨 Logo" width="64" height="64" />`
                 : ''
             }
             <div>
-              <div class="tag-list" style="margin-bottom:6px;">
-                <span class="badge badge-accent">自有品牌官方服务</span>
-                ${brand.lastVerifiedAt ? `<span class="badge">资料核对：${escapeHtml(brand.lastVerifiedAt)}</span>` : ''}
+              <div class="brand-stellar-subline">${escapeHtml(brand.brandSubline || 'OFFICIAL BRAND')}</div>
+              <h2 style="margin:0;font-size:1.6rem;color:#f8fafc;">${escapeHtml(brand.brandName)}</h2>
+              <div class="tag-list" style="margin-top:6px;">
+                <span class="badge badge-accent">本项目官方自有品牌</span>
+                ${brand.lastVerifiedAt ? `<span class="badge">核对日期：${escapeHtml(brand.lastVerifiedAt)}</span>` : ''}
               </div>
-              <h2 style="margin:0;font-size:1.45rem;">${escapeHtml(brand.brandName)}</h2>
             </div>
           </div>
           <div class="tag-list">
             ${
               hasOfficial
-                ? `<a class="btn btn-primary" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
+                ? `<a class="btn btn-stellar" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
                 : ''
             }
             ${
@@ -43,66 +48,59 @@ function renderBrandSection(brand: BrandServiceConfig): string {
                 ? `<a class="btn" href="${escapeHtml(brand.registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册入口 ↗</a>`
                 : ''
             }
+            ${
+              staticBrandHref
+                ? `<a class="btn" href="${escapeHtml(staticBrandHref)}">${escapeHtml(learnMoreLabel)}（完整独立页） →</a>`
+                : ''
+            }
           </div>
         </div>
-        <p style="margin:14px 0 0;color:var(--text-secondary);font-size:0.95rem;">${escapeHtml(brand.description)}</p>
-        ${
-          brand.features.length > 0
-            ? `
-          <div class="tag-list" style="margin-top:14px;">
-            ${brand.features.map((f) => `<span class="badge badge-pass">${escapeHtml(f)}</span>`).join('')}
-          </div>
-        `
-            : ''
-        }
-      </div>
+        <p class="brand-stellar-desc">${escapeHtml(brand.description)}</p>
+      </section>
 
+      <!-- 3. 品牌服务概况与官方入口 -->
       <div class="grid-2" style="margin-bottom:18px;">
         <section class="panel">
           <div class="panel-header">
-            <h3 class="panel-title">官方访问入口</h3>
+            <h3 class="panel-title">品牌服务概况</h3>
+            <span class="badge">以官网实时公示为准</span>
           </div>
-          <div class="tag-list" style="margin-bottom:12px;">
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
+            ${escapeHtml(brand.serviceNotes || '光年梯致力于提供简洁、稳定的网络连接体验。当前品牌资料模块仅展示经确认的官方入口，具体服务条款、可用特性与使用规则请访问光年梯官方网站查阅。')}
+          </p>
+          <div class="tag-list">
             ${
               hasOfficial
-                ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
+                ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
                 : ''
             }
             ${
               hasRegister
-                ? `<a class="btn btn-sm" href="${escapeHtml(brand.registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册 ↗</a>`
-                : ''
-            }
-            ${
-              hasContactUrl
-                ? `<a class="btn btn-sm" href="${escapeHtml(brand.contactUrl)}" target="_blank" rel="noopener noreferrer">官方客服 ↗</a>`
-                : ''
-            }
-            ${
-              !hasOfficial && !hasRegister && !hasContactUrl
-                ? '<span style="color:var(--text-muted);font-size:0.88rem;">官网链接待配置。</span>'
+                ? `<a class="btn btn-sm" href="${escapeHtml(brand.registerUrl)}" target="_blank" rel="noopener noreferrer">官方注册入口 ↗</a>`
                 : ''
             }
           </div>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">
-            所有价格、流量规则与服务条款请以品牌官方网站实时公示内容为准。
-          </p>
         </section>
 
         <section class="panel">
           <div class="panel-header">
-            <h3 class="panel-title">支持的代理客户端</h3>
+            <h3 class="panel-title">客户端使用说明</h3>
+            <span class="badge">配套本地工具</span>
           </div>
-          ${
-            brand.supportedClients.length > 0
-              ? `<div class="tag-list">${brand.supportedClients.map((c) => `<span class="badge">${escapeHtml(c)}</span>`).join('')}</div>`
-              : '<p style="margin:0;color:var(--text-muted);font-size:0.88rem;">暂未配置客户端兼容列表。</p>'
-          }
+          <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-secondary);">
+            在光年梯官网获取对应客户端订阅后，如使用 Clash Verge Rev、Mihomo、FlClash 等 YAML 客户端，可先通过本工具箱的本地 YAML 检查器校验配置结构，遇到连接、DNS 或 TUN 异常可按动态排查向导逐步定位。
+          </p>
+          <div class="tag-list">
+            <a class="btn btn-sm" href="#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" href="#/clients">客户端资料库</a>
+            <a class="btn btn-sm" href="./guides/clash-verge-rev-setup-guide/index.html">Clash Verge Rev 教程</a>
+          </div>
         </section>
       </div>
 
-      <section class="doc-surface">
-        <h2>套餐资料</h2>
+      <!-- 4 & 5. 套餐资料区域 & 节点线路资料区域（未提供真实数据时诚实保留扩展位） -->
+      <section class="doc-surface" style="margin-bottom:18px;">
+        <h2>套餐资料展示区域</h2>
         ${
           brand.plans.length > 0
             ? `
@@ -133,25 +131,52 @@ function renderBrandSection(brand: BrandServiceConfig): string {
             </tbody>
           </table>
         `
-            : '<p style="margin:0;">当前暂未填写套餐价格数据，请直接访问官方网站查阅最新套餐。</p>'
+            : `
+          <div class="doc-card">
+            <p style="margin:0 0 10px;font-size:0.9rem;">
+              <strong>套餐与价格待官方同步：</strong>为避免价格或流量信息过期产生误导，本页面不虚构套餐或价格数据。请直接前往光年梯官方网站查看当前实时套餐方案。
+            </p>
+            ${
+              hasOfficial
+                ? `<a class="btn btn-sm btn-primary" href="${escapeHtml(brand.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ctaLabel)} ↗</a>`
+                : ''
+            }
+          </div>
+        `
+        }
+
+        <h2 style="margin-top:22px;">节点及线路资料区域</h2>
+        ${
+          brand.nodeRegions.length > 0
+            ? `<div class="tag-list">${brand.nodeRegions.map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join('')}</div>`
+            : `
+          <div class="doc-card">
+            <p style="margin:0;font-size:0.9rem;">
+              <strong>节点与线路资料扩展位：</strong>节点地区分布、协议支持与实时状态请以光年梯官网后台公示为准；本页面不展示未经核实的测速截图或虚构在线率承诺。
+            </p>
+          </div>
+        `
         }
 
         <div class="grid-2" style="margin-top:18px;">
           <div class="doc-card">
-            <h3 style="font-size:0.96rem;margin-bottom:6px;">服务说明</h3>
-            <p style="margin:0;font-size:0.88rem;">${escapeHtml(brand.serviceNotes || '暂未填写服务说明。')}</p>
-          </div>
-          <div class="doc-card">
-            <h3 style="font-size:0.96rem;margin-bottom:6px;">退款政策与官方客服</h3>
-            <p style="margin:0 0 8px;font-size:0.88rem;"><strong>退款政策：</strong>${escapeHtml(brand.refundPolicy || '未提供，请在订阅前查阅官网条款。')}</p>
+            <h3 style="font-size:0.96rem;margin-bottom:6px;">退款政策与官方支持</h3>
+            <p style="margin:0 0 6px;font-size:0.88rem;"><strong>退款政策：</strong>${escapeHtml(brand.refundPolicy || '请以光年梯官方网站最新服务条款为准。')}</p>
             <p style="margin:0;font-size:0.88rem;">
               <strong>官方客服：</strong>
               ${
                 hasContactUrl
                   ? `<a href="${escapeHtml(brand.contactUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(brand.contactUrl)} ↗</a>`
-                  : escapeHtml(brand.contactUrl || '暂未配置')
+                  : '请登录后通过光年梯官网工单或官方支持入口联系。'
               }
             </p>
+          </div>
+          <div class="doc-card">
+            <h3 style="font-size:0.96rem;margin-bottom:6px;">常见问题</h3>
+            <ul style="margin:0;padding-left:18px;font-size:0.86rem;">
+              <li>本工具箱与光年梯是什么关系？光年梯为维护团队官方展示的自有品牌，工具箱全部诊断能力免费开放。</li>
+              <li>订阅配置导入失败怎么办？先确认订阅格式与客户端匹配，再使用本地 YAML 检查器定位语法错误。</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -165,7 +190,7 @@ export function renderBrandPage(container: HTMLElement): void {
 
   const disclosureBlock = `
     <div class="callout callout-info" style="margin-bottom:20px;">
-      <strong>自有品牌官方展示说明：</strong>
+      <strong>品牌归属说明：</strong>
       ${escapeHtml(primaryBrand.brandDisclosure)}
     </div>
   `;
@@ -174,64 +199,52 @@ export function renderBrandPage(container: HTMLElement): void {
     container.innerHTML = `
       <div class="page-header">
         <h1 class="page-title">品牌服务（自有品牌官方展示）</h1>
-        <p class="page-subtitle">
-          集中展示本项目维护团队自有网络服务品牌的官方信息。所有品牌数据统一维护在 <code class="inline-code">src/data/brand.ts</code> 中，支持后续扩展多个自有品牌。
-        </p>
+        <p class="page-subtitle">当前品牌资料待配置，请在 <code class="inline-code">src/data/brand.ts</code> 中补充真实信息。</p>
       </div>
-
       ${disclosureBlock}
-
-      <section class="doc-surface">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <h2 style="margin:0;">当前状态：自有品牌资料待配置</h2>
-          <span class="badge badge-warn">PENDING CONFIGURATION</span>
-        </div>
-        <p>
-          维护者尚未在 <code class="inline-code">src/data/brand.ts</code> 中填写自有品牌的正式名称与官方网站资料。
-          本页面坚持透明与真实原则：<strong>不编造品牌名称、不虚构套餐价格、不制造虚假测速或用户评价，也不展示无效的官网按钮</strong>。
-        </p>
-
-        <div class="doc-card" style="margin-top:16px;">
-          <h3 style="font-size:0.96rem;margin-bottom:8px;">待填写的自有品牌配置字段（<code class="inline-code">src/data/brand.ts</code>）</h3>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>字段名</th>
-                <th>说明</th>
-                <th>当前状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><code class="inline-code">brandName</code></td><td>自有品牌正式名称</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">officialUrl</code></td><td>自有品牌官方网站 URL（https://）</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">logo</code></td><td>品牌 Logo 图片路径或 URL（可选）</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">description</code></td><td>客观品牌介绍与定位</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">features</code></td><td>核心特点列表（仅填已核实特性）</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">plans</code></td><td>真实套餐名称、价格、流量与计费周期</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">contactUrl</code></td><td>官方客服或工单支持入口</td><td>待填写</td></tr>
-              <tr><td><code class="inline-code">ctaLabel</code></td><td>官方访问按钮文案（默认“访问官方网站”）</td><td>已设默认值</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p style="margin-top:16px;font-size:0.88rem;">
-          填写完毕后，首页、故障排查完成区、客户端资料库、技术教程页与本页面将自动同步更新。配置指南见 <code class="inline-code">docs/brand-configuration.md</code>。
-        </p>
-      </section>
     `;
     return;
   }
 
   container.innerHTML = `
     <div class="page-header">
-      <h1 class="page-title">品牌服务（自有品牌官方展示）</h1>
+      <h1 class="page-title">品牌服务 · ${escapeHtml(primaryBrand.brandName)}</h1>
       <p class="page-subtitle">
-        本项目维护团队自有网络服务品牌官方资料与访问入口，所有数据集中维护于 <code class="inline-code">src/data/brand.ts</code>。
+        独立展示本项目官方自有品牌「${escapeHtml(primaryBrand.brandName)}」的介绍、官方访问与注册入口，以及配套客户端与诊断工具指引。
       </p>
     </div>
 
     ${disclosureBlock}
 
     ${configuredBrands.map((b) => renderBrandSection(b)).join('')}
+
+    <section class="section grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">用户服务与常见问题</h3>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
+          如需了解本地配置校验、隐私保护说明或 GitHub 反馈流程，可查阅 FAQ 与隐私文档。
+        </p>
+        <div class="tag-list">
+          <a class="btn btn-sm" href="#/faq">FAQ 与反馈入口</a>
+          <a class="btn btn-sm" href="#/privacy">隐私保护说明</a>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">返回免费网络诊断工具</h3>
+        </div>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-secondary);">
+          随时返回浏览器本地 YAML 配置检查器、动态分支故障排查向导与 14 篇技术教程。
+        </p>
+        <div class="tag-list">
+          <a class="btn btn-sm btn-primary" href="#/validator">YAML 配置检查</a>
+          <a class="btn btn-sm" href="#/troubleshoot">故障排查向导</a>
+          <a class="btn btn-sm" href="#/clients">客户端资料库</a>
+          <a class="btn btn-sm" href="./guides/index.html">技术教程中心</a>
+        </div>
+      </div>
+    </section>
   `;
 }

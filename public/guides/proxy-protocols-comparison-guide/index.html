@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>代理协议技术原理与选型指南（Shadowsocks / Trojan / VMess / VLESS / Hysteria2 / TUIC） | Network Connection Toolkit</title>
+    <meta name="description" content="客观解析常见代理协议（Shadowsocks、Trojan、VMess、VLESS Reality、Hysteria2、TUIC）的底层传输特点、客户端内核支持差异与排障排查思路。" />
+    <meta name="keywords" content="代理协议, VLESS Reality, Hysteria2 与 TCP 区别, 客户端协议兼容" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-protocols-comparison-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="代理协议技术原理与选型指南（Shadowsocks / Trojan / VMess / VLESS / Hysteria2 / TUIC）" />
+    <meta property="og:description" content="客观解析常见代理协议（Shadowsocks、Trojan、VMess、VLESS Reality、Hysteria2、TUIC）的底层传输特点、客户端内核支持差异与排障排查思路。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-protocols-comparison-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="代理协议技术原理与选型指南（Shadowsocks / Trojan / VMess / VLESS / Hysteria2 / TUIC）" />
+    <meta name="twitter:description" content="客观解析常见代理协议（Shadowsocks、Trojan、VMess、VLESS Reality、Hysteria2、TUIC）的底层传输特点、客户端内核支持差异与排障排查思路。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"代理协议技术原理与选型指南（Shadowsocks / Trojan / VMess / VLESS / Hysteria2 / TUIC）","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-protocols-comparison-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"代理协议技术原理与选型指南（Shadowsocks / Trojan / VMess / VLESS / Hysteria2 / TUIC）","description":"客观解析常见代理协议（Shadowsocks、Trojan、VMess、VLESS Reality、Hysteria2、TUIC）的底层传输特点、客户端内核支持差异与排障排查思路。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/proxy-protocols-comparison-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"是不是 Hysteria2 一定比 Trojan 或 VLESS 快？","acceptedAnswer":{"@type":"Answer","text":"不一定。在存在轻度丢包且不限制 UDP 的网络中，Hysteria2 往往能跑出更高吞吐；但在对 UDP 实施限速或丢包的宽带、校园网、企业网中，基于 TCP/TLS 的 Trojan 或 VLESS 往往更稳定。"}},{"@type":"Question","name":"为什么客户端资料库里要区分 Mihomo 和 sing-box？","acceptedAnswer":{"@type":"Answer","text":"两者虽然都支持主流现代协议，但配置格式完全不同：Mihomo 使用 YAML 规范，sing-box 使用严格 JSON 规范，排查配置语法时必须使用各自对应的校验工具。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link " href="../../brands/guangnianti/index.html">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link " href="../../brands/guangnianti/index.html">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>网络技术知识</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">网络技术知识</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>代理协议技术原理与选型指南（Shadowsocks / Trojan / VMess / VLESS / Hysteria2 / TUIC）</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>常见代理协议 Shadowsocks、Trojan、VMess、VLESS、Hysteria2 和 TUIC 在传输原理与客户端兼容性上有什么区别？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong>现代代理协议按底层传输可分为两大阵营：基于 <strong>TCP / TLS</strong> 的协议（Shadowsocks、VMess、Trojan、VLESS / Reality）具备更好的跨网络通用性与防火墙穿透稳定性，不易受运营商 UDP QoS 限速影响；基于 <strong>UDP / QUIC</strong> 的协议（Hysteria2、TUIC、WireGuard）在轻度丢包环境下具有更低握手延迟与更高抗丢包吞吐，但容易在校园网、企业网或晚高峰受 UDP 限速。同时，VLESS Reality、Hysteria2、TUIC 需要较新的 Mihomo / sing-box / Xray 内核，旧版原版 Clash 无法解析。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>不同协议解决的核心工程问题各有侧重：Shadowsocks 以轻量对称加密著称，资源开销极低；VMess 在加密之外加入了基于时间戳的动态认证机制（因此对本机 NTP 时间同步要求严格）；Trojan 与 VLESS（配合 TLS/Reality）将代理流量承载在标准 TLS 握手上，重点提升在严格端口/协议审查环境下的可用性。</p>
+<p>而 Hysteria2 与 TUIC 构建在 QUIC（UDP 之上）协议栈，避免了 TCP 在丢包时因队头阻塞导致的速率骤降，适合移动弱网或跨洋高丢包链路。但在实际网络环境中，并没有“在所有宽带下永远最快”的单一协议，必须结合所在网络对 TCP 443 与 UDP 端口的策略灵活选择。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 先核对本地客户端内核是否支持目标协议</h3>
+                <p style="margin:0;">查看客户端内置内核：Mihomo（Clash Verge Rev / FlClash）、sing-box 与新版 Xray-core（v2rayN / v2rayNG）支持绝大多数现代协议；若仍在使用停止维护的旧版原版 Clash，导入 VLESS / Hysteria2 / TUIC 节点会直接报错或跳过。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 区分 TCP/TLS 与 UDP/QUIC 在当前宽带的表现</h3>
+                <p style="margin:0;">若在公司网、校园网或晚高峰发现 Hysteria2 / TUIC 全部超时或频繁断流，优先对照测试同地区的 Trojan / VLESS TCP / Shadowsocks 节点。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 关注协议对本机时钟与 TLS 参数的依赖</h3>
+                <p style="margin:0;">使用 VMess、Trojan、VLESS TLS / Reality 时，保持操作系统 NTP 时间同步准确，避免因时间偏差触发认证拒绝或证书有效期校验失败。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 结合客户端日志确认具体握手失败原因</h3>
+                <p style="margin:0;">当某一类协议集中失效时，查看日志中的 <code class="inline-code">unsupported proxy type</code>、<code class="inline-code">tls handshake</code> 或 <code class="inline-code">quic timeout</code> 关键字，即可快速区分是内核过旧、时钟偏差还是运营商 UDP 限制。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>在旧版客户端中导入包含 VLESS Reality 或 Hysteria2 的订阅，误以为节点全部故障，实则是内核不支持该协议。</li>
+<li>在明显限速 UDP 的企业或校园网络中只测试 Hysteria2 节点，未切换到 TCP 443 节点对照。</li>
+<li>混淆传输协议兼容性与配置文件格式（例如把 sing-box JSON 节点结构直接复制到 Mihomo YAML）。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：日志提示 unsupported proxy type 或节点导入后缺失</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>升级客户端至活跃维护的 Mihomo / sing-box / Xray 内核版本，并确认订阅格式与客户端匹配。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：仅 Hysteria2 / TUIC 在晚高峰不可用，但 TCP 节点正常</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>当前出口网络存在 UDP 限速或阻断，优先切换 TCP/TLS 协议节点使用。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/clients">查看各客户端支持的内核与资料 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/troubleshoot">部分协议节点无法连接排查向导 →</a>
+              <a class="btn btn-sm" href="../../brands/guangnianti/index.html">了解光年梯（官方配套品牌） →</a>
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">是不是 Hysteria2 一定比 Trojan 或 VLESS 快？</h3>
+                <p style="margin:0;">不一定。在存在轻度丢包且不限制 UDP 的网络中，Hysteria2 往往能跑出更高吞吐；但在对 UDP 实施限速或丢包的宽带、校园网、企业网中，基于 TCP/TLS 的 Trojan 或 VLESS 往往更稳定。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">为什么客户端资料库里要区分 Mihomo 和 sing-box？</h3>
+                <p style="margin:0;">两者虽然都支持主流现代协议，但配置格式完全不同：Mihomo 使用 YAML 规范，sing-box 使用严格 JSON 规范，排查配置语法时必须使用各自对应的校验工具。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../network-latency-packet-loss-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">网络延迟高与丢包排查：TCP 与 UDP 区别及跨平台诊断命令</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-connection-timeout-troubleshooting/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络故障排查</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理连接失败与 Clash 节点无法连接超时原因深度排查</div>
+                </a>
+              
+
+                <a class="doc-card" href="../mihomo-config-structure-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.3.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../brands/guangnianti/index.html">品牌服务（光年梯）</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

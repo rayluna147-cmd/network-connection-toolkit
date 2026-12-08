@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clash / Mihomo Proxy Groups 策略组配置详解（select / url-test / fallback） | Network Connection Toolkit</title>
+    <meta name="description" content="系统讲解 Clash 与 Mihomo YAML 中 proxy-groups 策略组类型（select、url-test、fallback、load-balance）的工作原理、健康检查参数与常见引用错误修复。" />
+    <meta name="keywords" content="Proxy Groups 配置, Clash 策略组配置, url-test interval, fallback 故障转移" />
+    <link rel="canonical" href="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-proxy-groups-guide/" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Network Connection Toolkit" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="Clash / Mihomo Proxy Groups 策略组配置详解（select / url-test / fallback）" />
+    <meta property="og:description" content="系统讲解 Clash 与 Mihomo YAML 中 proxy-groups 策略组类型（select、url-test、fallback、load-balance）的工作原理、健康检查参数与常见引用错误修复。" />
+    <meta property="og:url" content="https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-proxy-groups-guide/" />
+    <meta property="og:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Clash / Mihomo Proxy Groups 策略组配置详解（select / url-test / fallback）" />
+    <meta name="twitter:description" content="系统讲解 Clash 与 Mihomo YAML 中 proxy-groups 策略组类型（select、url-test、fallback、load-balance）的工作原理、健康检查参数与常见引用错误修复。" />
+    <meta name="twitter:image" content="https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png" />
+    <link rel="stylesheet" href="../guides.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/"},{"@type":"ListItem","position":2,"name":"网络技术教程","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/"},{"@type":"ListItem","position":3,"name":"Clash / Mihomo Proxy Groups 策略组配置详解（select / url-test / fallback）","item":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-proxy-groups-guide/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Clash / Mihomo Proxy Groups 策略组配置详解（select / url-test / fallback）","description":"系统讲解 Clash 与 Mihomo YAML 中 proxy-groups 策略组类型（select、url-test、fallback、load-balance）的工作原理、健康检查参数与常见引用错误修复。","inLanguage":"zh-CN","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"Network Connection Toolkit"},"publisher":{"@type":"Organization","name":"Network Connection Toolkit"},"mainEntityOfPage":"https://rayluna147-cmd.github.io/network-connection-toolkit/guides/clash-proxy-groups-guide/"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"`url-test` 和 `fallback` 最大的区别是什么？","acceptedAnswer":{"@type":"Answer","text":"`url-test` 会持续比较所有成员延迟并切换到最快的节点；`fallback` 只关心节点“是否可用”，只要排在第一位的节点仍能连通，即便延迟略高也不会切换，适合追求出口 IP 稳定的场景。"}},{"@type":"Question","name":"策略组里没有写 `proxies`，只写了 `use` 合法吗？","acceptedAnswer":{"@type":"Answer","text":"合法。当节点来自 `proxy-providers` 外部订阅集合时，策略组通过 `use` 引用 provider 名称，或在 Mihomo 中配合 `include-all: true` 与 `filter` 正则动态筛选节点。"}}]}</script>
+  </head>
+  <body>
+    
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="../../index.html">
+          <img src="../../favicon.svg" alt="Network Connection Toolkit Logo" width="26" height="26" />
+          <span>network-connection-toolkit</span>
+        </a>
+        <nav class="nav-links" aria-label="主导航">
+          <a class="nav-link" href="../../index.html#/">首页</a>
+          <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+          <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+          <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+          <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+          <a class="nav-link " href="../../brands/guangnianti/index.html">品牌服务</a>
+          <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+        </nav>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-theme-toggle" aria-label="切换深色或浅色模式">浅色模式</button>
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-nav-drawer">菜单</button>
+        </div>
+      </div>
+    </header>
+    <nav class="mobile-nav" id="mobile-nav-drawer" aria-label="移动端导航">
+      <a class="nav-link" href="../../index.html#/">首页</a>
+      <a class="nav-link" href="../../index.html#/validator">YAML 检查</a>
+      <a class="nav-link" href="../../index.html#/troubleshoot">故障排查</a>
+      <a class="nav-link" href="../../index.html#/clients">客户端资料</a>
+      <a class="nav-link active" href="../../guides/index.html">技术教程</a>
+      <a class="nav-link " href="../../brands/guangnianti/index.html">品牌服务</a>
+      <a class="nav-link" href="../../index.html#/faq">FAQ</a>
+    </nav>
+  
+    <main class="main-content">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="../../index.html">首页</a>
+        <span>/</span>
+        <a href="../index.html">技术教程</a>
+        <span>/</span>
+        <span>Clash / Mihomo 配置</span>
+      </nav>
+
+      <div class="article-layout">
+        <article class="doc-surface">
+          <div class="tag-list" style="margin-bottom:10px;">
+            <span class="badge">Clash / Mihomo 配置</span>
+            <span class="badge">更新日期：2026-12-08</span>
+            <span class="badge">纯本地工具配套文档</span>
+          </div>
+          <h1>Clash / Mihomo Proxy Groups 策略组配置详解（select / url-test / fallback）</h1>
+
+          <section id="search-question">
+            <h2>搜索问题</h2>
+            <p>Clash / Mihomo 配置文件里的 proxy-groups 应该怎么写？select、url-test、fallback 和 load-balance 各有什么区别？</p>
+            <div class="direct-answer">
+              <strong>直接答案：</strong><code class="inline-code">proxy-groups</code> 是连接分流规则（<code class="inline-code">rules</code>）与具体出站节点（<code class="inline-code">proxies</code>）的调度层。<code class="inline-code">select</code> 用于手动切换节点或子策略组；<code class="inline-code">url-test</code> 按测速延迟自动优选最低延迟节点；<code class="inline-code">fallback</code> 按列表顺序优先使用第一个可用节点并在故障时自动切换；<code class="inline-code">load-balance</code> 用于并发分摊请求。合理做法是以 <code class="inline-code">select</code> 作为顶层入口，嵌套 <code class="inline-code">url-test</code> 或 <code class="inline-code">fallback</code> 子组，并将测速间隔 <code class="inline-code">interval</code> 设为 300 秒以上以保持连接稳定。
+            </div>
+          </section>
+
+          <section id="principle">
+            <h2>原理解释</h2>
+            <p>如果把所有 <code class="inline-code">rules</code> 直接写死到单个节点名，一旦该节点维护或变更名称，整份规则列表都会失效。引入 <code class="inline-code">proxy-groups</code> 抽象层后，规则只需要指向语义化的策略组名（如 <code class="inline-code">PROXY</code>、<code class="inline-code">Streaming</code>、<code class="inline-code">AI</code>），实际流量由策略组按既定策略动态分配给具体节点。</p>
+<p>对于自动调度类策略组（<code class="inline-code">url-test</code> 与 <code class="inline-code">fallback</code>），内核会按照 <code class="inline-code">interval</code>（单位：秒）定期向 <code class="inline-code">url</code>（常见为 <code class="inline-code">https://www.gstatic.com/generate_204</code>）发送轻量探测请求。<code class="inline-code">tolerance</code> 参数可设定延迟容忍阈值（例如 <code class="inline-code">100</code> 毫秒），只有当新节点比当前节点快出超过阈值时才触发切换，从而避免轻微延迟波动导致频繁切线。</p>
+          </section>
+
+          <section id="steps">
+            <h2>操作步骤</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">1. 明确四大策略组类型的适用场景</h3>
+                <p style="margin:0;">日常主力入口使用 <code class="inline-code">select</code>；自动选最快节点使用 <code class="inline-code">url-test</code>；优先固定主力线路、仅在断线时切备用线路使用 <code class="inline-code">fallback</code>；对需要保持同一出口 IP 的登录/支付站点避免使用 <code class="inline-code">load-balance</code>。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">2. 配置健康检查参数（url / interval / tolerance）</h3>
+                <p style="margin:0;">为 <code class="inline-code">url-test</code> 和 <code class="inline-code">fallback</code> 显式声明 <code class="inline-code">url</code> 与 <code class="inline-code">interval</code>，避免使用过短探测周期。</p>
+                <pre class="code-block"><code>proxy-groups:
+  - name: &quot;PROXY&quot;
+    type: select
+    proxies:
+      - &quot;AUTO-FAST&quot;
+      - &quot;FAILOVER&quot;
+      - &quot;Example-Node-01&quot;
+      - DIRECT
+
+  - name: &quot;AUTO-FAST&quot;
+    type: url-test
+    url: &quot;https://www.gstatic.com/generate_204&quot;
+    interval: 300
+    tolerance: 100
+    proxies:
+      - &quot;Example-Node-01&quot;
+      - &quot;Example-Node-02&quot;
+
+  - name: &quot;FAILOVER&quot;
+    type: fallback
+    url: &quot;https://www.gstatic.com/generate_204&quot;
+    interval: 300
+    proxies:
+      - &quot;Example-Node-01&quot;
+      - &quot;Example-Node-02&quot;</code></pre>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">3. 校验节点引用完整性与嵌套无循环</h3>
+                <p style="margin:0;">确保 <code class="inline-code">proxy-groups</code> 中列出的每个成员都在 <code class="inline-code">proxies</code>、其他 <code class="inline-code">proxy-groups</code> 或内置目标（<code class="inline-code">DIRECT</code>、<code class="inline-code">REJECT</code>、<code class="inline-code">PASS</code>）中存在，且禁止出现 A 组引用 B 组、B 组又引用 A 组的循环引用。</p>
+                
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">4. 使用本地 YAML 配置检查器核验策略组错误</h3>
+                <p style="margin:0;">粘贴脱敏配置到本工具箱“YAML 配置检查”页，自动检测重复策略组名、悬空引用、空成员组以及缺失 <code class="inline-code">url</code>/<code class="inline-code">interval</code> 的警告。</p>
+                
+              </div>
+            
+          </section>
+
+          <section id="common-errors">
+            <h2>常见错误</h2>
+            <ul>
+              <li>策略组 <code class="inline-code">proxies</code> 列表引用了已删除或拼写差一个空格的节点名称，导致核心启动报错。</li>
+<li>将 <code class="inline-code">url-test</code> 的 <code class="inline-code">interval</code> 设为 30 秒且未设 <code class="inline-code">tolerance</code>，导致 SSH、视频会议或游戏频繁掉线重连。</li>
+<li>对网银、账号风控敏感站点使用 <code class="inline-code">load-balance</code> 轮询出口，触发异地 IP 异常风控。</li>
+            </ul>
+          </section>
+
+          <section id="causes-fixes">
+            <h2>故障原因与解决方法</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：启动报错 proxy group references unknown proxy</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>核对节点 <code class="inline-code">name</code> 是否完全一致（区分大小写、全角半角与空格），若使用远端节点集合请改用 <code class="inline-code">use</code> 字段引用 <code class="inline-code">proxy-providers</code>。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">现象 / 原因：长连接每隔几分钟自动中断一次</h3>
+                <p style="margin:0;"><strong>解决方法：</strong>检查是否选中了 <code class="inline-code">url-test</code> 且 <code class="inline-code">interval</code> 过短；调大 <code class="inline-code">interval</code> 至 300–600 秒，或改用 <code class="inline-code">fallback</code> / <code class="inline-code">select</code> 固定节点。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-tools">
+            <h2>相关在线工具入口（浏览器本地运行）</h2>
+            <div class="tag-list">
+              <a class="btn btn-primary btn-sm" href="../../#/validator">检查 YAML 中的 proxy-groups 引用 →</a>
+<a class="btn btn-primary btn-sm" href="../../#/troubleshoot">排查高延迟与频繁断流 →</a>
+              
+            </div>
+          </section>
+
+          <section id="faq">
+            <h2>常见问题（FAQ）</h2>
+            
+              <div class="doc-card">
+                <h3 style="margin-top:0;"><code class="inline-code">url-test</code> 和 <code class="inline-code">fallback</code> 最大的区别是什么？</h3>
+                <p style="margin:0;"><code class="inline-code">url-test</code> 会持续比较所有成员延迟并切换到最快的节点；<code class="inline-code">fallback</code> 只关心节点“是否可用”，只要排在第一位的节点仍能连通，即便延迟略高也不会切换，适合追求出口 IP 稳定的场景。</p>
+              </div>
+            
+
+              <div class="doc-card">
+                <h3 style="margin-top:0;">策略组里没有写 <code class="inline-code">proxies</code>，只写了 <code class="inline-code">use</code> 合法吗？</h3>
+                <p style="margin:0;">合法。当节点来自 <code class="inline-code">proxy-providers</code> 外部订阅集合时，策略组通过 <code class="inline-code">use</code> 引用 provider 名称，或在 Mihomo 中配合 <code class="inline-code">include-all: true</code> 与 <code class="inline-code">filter</code> 正则动态筛选节点。</p>
+              </div>
+            
+          </section>
+
+          <section id="related-guides">
+            <h2>关联知识链接</h2>
+            <div class="grid-3">
+              
+                <a class="doc-card" href="../mihomo-config-structure-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Mihomo（原 Clash Meta）YAML 配置文件结构与规则分流详解</div>
+                </a>
+              
+
+                <a class="doc-card" href="../proxy-rules-and-routing-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">网络技术知识</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">代理规则与分流原理：Clash 规则配置与 MATCH 兜底实战</div>
+                </a>
+              
+
+                <a class="doc-card" href="../clash-mihomo-yaml-validator-guide/index.html" style="display:block;text-decoration:none;">
+                  <div style="font-size:0.78rem;color:#59636e;margin-bottom:4px;">Clash / Mihomo 配置</div>
+                  <div style="font-weight:600;font-size:0.88rem;color:#1f2328;">Clash / Mihomo YAML 配置检查与常见语法错误排障指南</div>
+                </a>
+              
+            </div>
+          </section>
+        </article>
+
+        <aside class="toc-panel" aria-label="文章目录">
+          <h2>文章目录</h2>
+          <ul class="toc-list">
+            <li><a href="#search-question">1. 搜索问题与直接答案</a></li>
+            <li><a href="#principle">2. 原理解释</a></li>
+            <li><a href="#steps">3. 操作步骤</a></li>
+            <li><a href="#common-errors">4. 常见错误</a></li>
+            <li><a href="#causes-fixes">5. 故障原因与解决方法</a></li>
+            <li><a href="#related-tools">6. 相关在线工具</a></li>
+            <li><a href="#faq">7. 常见问题（FAQ）</a></li>
+            <li><a href="#related-guides">8. 关联知识链接</a></li>
+          </ul>
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:14px 0;" />
+          <div class="tag-list">
+            <a class="btn btn-sm btn-primary" style="width:100%;" href="../../index.html#/validator">YAML 配置检查</a>
+            <a class="btn btn-sm" style="width:100%;" href="../../index.html#/troubleshoot">故障排查向导</a>
+          </div>
+        </aside>
+      </div>
+    </main>
+    
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div><strong>Network Connection Toolkit</strong> · v2.3.0 · 纯本地运行，不上传配置文件</div>
+        <div class="footer-links">
+          <a href="../../index.html#/validator">YAML 检查</a>
+          <a href="../../index.html#/troubleshoot">故障排查</a>
+          <a href="../../index.html#/clients">客户端资料</a>
+          <a href="../../guides/index.html">技术教程</a>
+          <a href="../../brands/guangnianti/index.html">品牌服务（光年梯）</a>
+          <a href="../../index.html#/faq">FAQ 与反馈</a>
+          <a href="../../index.html#/privacy">隐私说明</a>
+          <a href="../../index.html#/disclaimer">免责声明</a>
+          <a href="https://github.com/rayluna147-cmd/network-connection-toolkit" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+      </div>
+    </footer>
+  
+    
+  <script>
+    (function () {
+      var key = 'nct-theme';
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '浅色模式' : '深色模式';
+        btn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btn.textContent = next === 'dark' ? '浅色模式' : '深色模式';
+          try { localStorage.setItem(key, next); } catch (e) {}
+        });
+      }
+      var mBtn = document.getElementById('btn-mobile-menu');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (mBtn && drawer) {
+        mBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('open');
+          mBtn.setAttribute('aria-expanded', String(open));
+        });
+      }
+    })();
+  </script>
+
+  </body>
+</html>

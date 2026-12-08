@@ -17,4 +17,6 @@
 | C. 客户端知识 | Windows 代理设置、macOS 代理设置、Linux 网络诊断 | 获取分平台代理与只读诊断命令 | `/guides/windows-macos-linux-proxy-guide/` | `#/troubleshoot`、`#/clients` |
 | C. 客户端知识 | iOS 代理客户端知识、Android 代理客户端知识 | 排查手机端 OOM 闪退与锁屏断流 | `/guides/ios-android-proxy-clients-guide/` | `#/clients`、`#/troubleshoot` |
 | D. 网络技术知识 | 代理规则与分流原理、Clash 规则配置教程 | 理解自上而下分流与 MATCH 兜底 | `/guides/proxy-rules-and-routing-guide/` | `#/validator`、`#/troubleshoot` |
+| A. Clash / Mihomo 配置 | Proxy Groups 配置、Clash 策略组配置、url-test interval、fallback 故障转移 | 编写策略组与健康检查参数 | `/guides/clash-proxy-groups-guide/` | `#/validator`、`#/troubleshoot` |
+| D. 网络技术知识 | 代理协议、VLESS Reality、Hysteria2 与 TCP 区别、客户端协议兼容 | 理解常见协议原理与内核兼容性 | `/guides/proxy-protocols-comparison-guide/` | `#/clients`、`#/troubleshoot` |
 | D. 网络技术知识 | 代理配置隐私保护、YAML 本地解析 | 了解零上传隐私机制与配置安全基线 | `/guides/privacy-and-local-security-guide/` | `#/validator`、`#/privacy` |

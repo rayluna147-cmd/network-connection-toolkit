@@ -247,6 +247,30 @@ export const clientResources: ClientResource[] = [
     ],
   },
   {
+    id: 'flclash',
+    name: 'FlClash',
+    category: 'GUI 客户端',
+    status: '活跃维护',
+    platforms: ['Windows', 'macOS', 'Linux', 'Android'],
+    summary:
+      '基于 Flutter 与 Mihomo 内核构建的多平台开源代理客户端，桌面端与 Android 端保持一致的界面体验，适合需要多端统一操作习惯的用户。',
+    useCases: [
+      'Windows / macOS / Linux / Android 跨平台统一界面的 Clash / Mihomo YAML 订阅管理',
+      '需要轻量切换规则模式、TUN 模式与覆写规则的日常分流场景',
+    ],
+    configNotes: [
+      '配置格式兼容 Mihomo / Clash YAML，导入前可使用本工具箱的 YAML 检查器核对语法与引用关系。',
+      'Android 端同样受限于系统 VpnService 机制，建议关闭电池优化并避免同时启用其他 VPN 应用。',
+    ],
+    configFormat: 'YAML (Clash / Mihomo)',
+    officialResources: [
+      {
+        label: 'GitHub 官方仓库',
+        url: 'https://github.com/chen08209/FlClash',
+      },
+    ],
+  },
+  {
     id: 'sing-box',
     name: 'sing-box',
     category: '代理内核',

@@ -1,25 +1,16 @@
-# GitHub Social Preview 封面设计说明
+# GitHub Social Preview 封面说明（V2.3）
 
-## 1. 封面资源文件
+## 1. 可直接上传的封面文件
 
-项目已生成标准 `1280 × 640` 比例（GitHub Social Preview 与 Open Graph 推荐尺寸）的矢量封面图：
+- **GitHub 上传用 PNG（1280 × 640）**：[`public/assets/social-preview.png`](../public/assets/social-preview.png)
+- **可编辑矢量源文件（SVG）**：[`public/assets/social-preview.svg`](../public/assets/social-preview.svg)
 
-- 源文件：[`public/assets/social-preview.svg`](../public/assets/social-preview.svg)
+该 PNG 文件已同时作为全站 `og:image` 与 `twitter:image` 的正式地址：
+`https://rayluna147-cmd.github.io/network-connection-toolkit/assets/social-preview.png`
 
-## 2. 视觉结构与核心卖点
+## 2. 在 GitHub 网页端手动上传步骤
 
-- **配色体系**：延续项目深色技术工作台视觉（`#0D1117` 底色、`#161B22` 卡片、`#30363D` 描边、`#58A6FF` 科技蓝与 `#3FB950` 本地隐私绿），避免廉价渐变。
-- **顶部信任标签**：`Local-First · Zero Upload`（突出纯本地运行、零上传）。
-- **主标题**：`Network Connection Toolkit` + 中文副标题 `Clash / Mihomo YAML 本地配置检查 · 跨平台网络故障诊断 · 代理客户端教程`。
-- **三大功能支柱卡片**：
-  1. `01 / YAML VALIDATOR` — Clash & Mihomo 配置检查
-  2. `02 / TROUBLESHOOTING` — 动态分支网络故障排查（Windows / macOS / Linux）
-  3. `03 / DOCS & CLIENTS` — 客户端资料与 12 篇网络技术教程
-- **底部标识**：仓库路径 `github.com/rayluna147-cmd/network-connection-toolkit` 与 GitHub Pages 域名。
-
-## 3. 上传到 GitHub 仓库的方法（由维护者手动操作）
-
-GitHub 仓库设置要求 Social Preview 上传 `PNG` 或 `JPG`（1280×640）：
-
-1. 在浏览器中打开 `public/assets/social-preview.svg` 或使用任意矢量工具导出为 `1280×640` 的 PNG 图片。
-2. 进入 GitHub 仓库 → **Settings → General → Social preview → Edit → Upload an image** 上传 PNG 文件。
+1. 打开仓库：https://github.com/rayluna147-cmd/network-connection-toolkit/settings
+2. 下滑至 **General → Social preview**。
+3. 点击 **Edit → Upload an image**，选择本地文件 `public/assets/social-preview.png`。
+4. 保存后即可在 GitHub 分享卡片与社交媒体预览中生效。

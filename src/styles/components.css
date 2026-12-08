@@ -639,6 +639,114 @@
   transform: translateY(-1px);
 }
 
+/* Guangnianti Stellar Brand Visual System (harmonized dark cosmic tech style) */
+.brand-stellar-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  border: 1px solid #2b3b55;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.16), transparent 44%),
+    radial-gradient(circle at 14% 88%, rgba(167, 139, 250, 0.12), transparent 46%),
+    linear-gradient(135deg, #0b1120 0%, #111b2e 55%, #0d1526 100%);
+  color: #e6edf3;
+}
+
+.brand-stellar-orbit {
+  position: absolute;
+  right: -70px;
+  top: -50px;
+  width: 300px;
+  height: 150px;
+  border-radius: 50%;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+
+.brand-stellar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-stellar-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.brand-stellar-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+}
+
+.brand-stellar-subline {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  margin-bottom: 4px;
+}
+
+.brand-stellar-desc {
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 0;
+  color: #cbd5e1;
+  font-size: 0.94rem;
+  max-width: 780px;
+}
+
+.brand-stellar-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  border: 1px solid #2b3b55;
+  background:
+    radial-gradient(circle at 92% 15%, rgba(56, 189, 248, 0.13), transparent 42%),
+    linear-gradient(135deg, #0d1424 0%, #131e33 100%);
+  color: #e6edf3;
+}
+
+.brand-stellar-card p {
+  color: #cbd5e1;
+}
+
+.btn-stellar {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #082f49;
+  font-weight: 600;
+}
+
+.btn-stellar:hover {
+  background: #7dd3fc;
+  border-color: #7dd3fc;
+  color: #082f49;
+}
+
+@media (max-width: 720px) {
+  .brand-stellar-hero {
+    padding: 20px 16px;
+  }
+
+  .brand-stellar-logo {
+    width: 52px;
+    height: 52px;
+  }
+}
+
 /* Toast Notification */
 .toast {
   position: fixed;

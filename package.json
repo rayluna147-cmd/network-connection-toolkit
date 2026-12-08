@@ -1,6 +1,6 @@
 {
   "name": "network-connection-toolkit",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "description": "Local-first network diagnostics toolkit: Clash/Mihomo YAML validator, interactive proxy troubleshooting wizard, client reference, and static SEO technical guides.",

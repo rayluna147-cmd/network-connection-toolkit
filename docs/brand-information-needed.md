@@ -3,14 +3,13 @@
 以下资料需要由仓库维护者提供真实信息后填入；在未提供前，项目保持安全、诚实的待配置状态，不编造任何品牌名称、价格、官网链接、验证文件或统计 ID。
 
 ## 1. 自有品牌服务资料（填写至 `src/data/brand.ts`）
-- [ ] **自有品牌名称** (`brandName`)
-- [ ] **官方网站链接** (`officialUrl`，须为真实 `https://` 地址)
-- [ ] **品牌 Logo** (`logo`，可选，可放于 `public/assets/`)
-- [ ] **品牌介绍** (`description`)
-- [ ] **核心特点列表** (`features`)
-- [ ] **真实套餐列表** (`plans`：`name`、`price`、`traffic`、`billingCycle`、`notes`)
-- [ ] **官方客服入口** (`contactUrl`) 与 **官方注册入口** (`registerUrl`，可选)
-- [ ] **支持客户端列表** (`supportedClients`)、**服务说明** (`serviceNotes`)、**退款政策** (`refundPolicy`)、**核对日期** (`lastVerifiedAt`)
+- [x] **自有品牌名称** (`brandName`)：`光年梯`
+- [x] **官方网站与注册入口** (`officialUrl` / `registerUrl`)：`https://gnt001.gntvipaff.cc/#/?code=3Nq3FpHu`
+- [x] **品牌原创 Logo** (`logo`)：`public/assets/guangnianti-logo.svg`
+- [ ] **核心特点列表** (`features`，可选，仅填已核实特点)
+- [ ] **真实套餐列表** (`plans`：`name`、`price`、`traffic`、`billingCycle`、`notes`，未提供前保持空数组)
+- [ ] **节点与线路资料** (`nodeRegions`，未提供前保持空数组)
+- [ ] **官方客服入口** (`contactUrl`)、**支持客户端列表** (`supportedClients`)、**服务说明** (`serviceNotes`)、**退款政策** (`refundPolicy`)
 
 ## 2. 搜索引擎站长验证资料（按需添加）
 - [ ] **Google Search Console**：下载验证 HTML 文件放入 `public/`，或将验证 `<meta>` 标签加入 `index.html`（详见 `docs/traffic-measurement.md`）。
